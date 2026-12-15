@@ -23,8 +23,8 @@
     }
 
     button, .cal-cell, .card-body, .complete-box, .color-opt,
-    .task-checkbox-item, .check-row, .user-badge, .refresh-btn,
-    .fab, .toggle-all-btn, .multi-select-btn {
+    .task-checkbox-item, .user-badge, .refresh-btn,
+    .fab, .toggle-all-btn, .multi-select-btn, .qc-date-pill, .qc-status-btn {
       touch-action: manipulation;
       cursor: pointer;
       -webkit-user-select: none;
@@ -51,7 +51,7 @@
     }
     .filters select {
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
       font-size: 14px;
       padding: 8px 10px;
       min-height: 38px;
@@ -69,6 +69,7 @@
       100% { transform: rotate(360deg); }
     }
 
+    /* 달력 */
     .cal-wrap { background: #fff; margin: 10px 12px; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .cal-title { font-size: 15px; font-weight: 700; color: #1e293b; }
@@ -102,6 +103,12 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
     .dot.done::after { content: '✓'; }
+    .dot.issue {
+      width: 13px; height: 13px;
+      color: #fff; font-size: 9px; font-weight: 900; line-height: 1;
+      border: 1.5px solid #dc2626;
+    }
+    .dot.issue::after { content: '!'; }
     .dot-more { font-size: 9px; color: #64748b; line-height: 12px; font-weight: 700; }
 
     .section-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 14px 0; margin-top: 4px; }
@@ -110,9 +117,10 @@
     .toggle-all-btn { background: #e2e8f0; border: none; border-radius: 8px; padding: 8px 12px; min-height: 36px; font-size: 12px; font-weight: 600; color: #334155; }
     .toggle-all-btn.active { background: #1e3a8a; color: #fff; }
 
+    /* 일정 카드 */
     .list { padding: 10px 12px 96px; display: flex; flex-direction: column; gap: 10px; }
     .card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; gap: 10px; align-items: stretch; justify-content: space-between; border-left: 5px solid #2563eb; }
-    .card.done { opacity: 0.65; background: #f8fafc; border-left-color: #94a3b8 !important; }
+    .card.done { opacity: 0.72; background: #f8fafc; border-left-color: #94a3b8 !important; }
     .card-body { flex: 1; padding: 2px 0; min-width: 0; }
     .card-body:active { opacity: 0.7; }
     .card-meta { display: flex; gap: 6px; font-size: 11px; margin-bottom: 4px; flex-wrap: wrap; align-items: center; }
@@ -123,14 +131,30 @@
     .card-detail { font-size: 13px; color: #475569; margin-bottom: 6px; word-break: break-word; }
     .card-owner { font-size: 12px; color: #64748b; }
 
+    /* 담당자별 상태 미니 배지 */
+    .owner-status-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .owner-pill {
+      font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .st-진행중 { background: #dbeafe; color: #1d4ed8; }
+    .st-완료 { background: #dcfce7; color: #15803d; }
+    .st-불참 { background: #ffedd5; color: #c2410c; }
+    .st-미이행 { background: #fee2e2; color: #b91c1c; }
+    .st-보류 { background: #f1f5f9; color: #475569; }
+
+    /* 카드 우측 상태 체크 박스 */
     .complete-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 6px; padding: 6px 4px 6px 12px; border-left: 1px solid #f1f5f9;
-      min-width: 74px; flex-shrink: 0;
+      gap: 4px; padding: 6px 4px 6px 10px; border-left: 1px solid #f1f5f9;
+      min-width: 76px; flex-shrink: 0;
     }
-    .chk { width: 26px; height: 26px; accent-color: #1e3a8a; cursor: pointer; margin: 0; }
-    .chk-label { font-size: 11px; font-weight: 700; color: #1e3a8a; white-space: nowrap; }
-    .card.done .chk-label { color: #16a34a; }
+    .complete-box:active { background: #f8fafc; border-radius: 8px; }
+    .status-chip {
+      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+      text-align: center; width: 100%;
+    }
+    .status-sub { font-size: 10px; color: #64748b; font-weight: 600; }
 
     .fab {
       position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
@@ -159,11 +183,11 @@
     .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; min-width: 0; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #475569; }
-    .form-group input[type="text"], .form-group input[type="date"], .form-group textarea { width: 100%; }
+    .form-group input[type="text"], .form-group input[type="date"], .form-group textarea, .form-group select { width: 100%; }
 
     .task-checkbox-group {
       display: flex; flex-direction: column; gap: 4px;
-      max-height: 160px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      max-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
       padding: 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
     }
     .task-checkbox-item {
@@ -192,12 +216,49 @@
     .color-opt { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; transition: transform 0.15s; }
     .color-opt.selected { border-color: #1e293b; transform: scale(1.12); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
 
-    .check-row {
-      display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 46px;
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px;
+    /* 요일/담당자별 세부 체크 UI */
+    .detail-check-box {
+      border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
+      padding: 10px; max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
-    .check-row input { width: 20px; height: 20px; accent-color: #16a34a; margin: 0; }
-    .check-row span { font-size: 14px; font-weight: 600; color: #1e293b; }
+    .dc-day-block {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 8px;
+    }
+    .dc-day-block:last-child { margin-bottom: 0; }
+    .dc-day-title { font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .dc-owner-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 4px 0; border-top: 1px dashed #f1f5f9;
+    }
+    .dc-owner-row:first-of-type { border-top: none; }
+    .dc-owner-name { font-size: 13px; font-weight: 600; color: #334155; }
+    .dc-select {
+      padding: 4px 8px !important; min-height: 32px !important; font-size: 13px !important;
+      width: auto !important; border-radius: 6px !important; font-weight: 600;
+    }
+
+    /* 빠른 체크 모달 */
+    .qc-dates { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+    .qc-date-pill {
+      flex-shrink: 0; padding: 7px 12px; border-radius: 16px; font-size: 12px; font-weight: 700;
+      background: #f1f5f9; color: #475569; border: 1.5px solid transparent;
+    }
+    .qc-date-pill.active { background: #eff6ff; color: #1e3a8a; border-color: #1e3a8a; }
+    .qc-owner-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .qc-owner-name { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+    .qc-btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .qc-status-btn {
+      padding: 9px 4px; border-radius: 8px; border: 1.5px solid #e2e8f0;
+      background: #fff; font-size: 12px; font-weight: 700; color: #475569; text-align: center;
+    }
+    .qc-status-btn.active.st-진행중 { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
+    .qc-status-btn.active.st-완료 { background: #dcfce7; color: #15803d; border-color: #22c55e; }
+    .qc-status-btn.active.st-불참 { background: #ffedd5; color: #c2410c; border-color: #f97316; }
+    .qc-status-btn.active.st-미이행 { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
 
     .btn-row { display: flex; gap: 8px; margin-top: 14px; }
     .btn { flex: 1; padding: 12px; min-height: 46px; border-radius: 8px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
@@ -216,7 +277,6 @@
     .auth-btn-sub { width: 100%; padding: 11px; min-height: 44px; border: none; border-radius: 8px; background: #e2e8f0; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; touch-action: manipulation; }
     .email-tag { display: inline-block; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; color: #1e3a8a; font-weight: 600; margin-top: 6px; word-break: break-all; }
 
-    /* 토스트 안내 */
     #toastMsg {
       display: none; position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
       transform: translateX(-50%); background: rgba(30, 41, 59, 0.92); color: #fff;
@@ -279,8 +339,9 @@
       <select id="filterOwner" onchange="render()"><option value="">전체 담당자</option></select>
       <select id="filterStatus" onchange="render()">
         <option value="">전체 상태</option>
-        <option value="todo">미완료만</option>
+        <option value="todo">진행중/미완료</option>
         <option value="done">완료만</option>
+        <option value="issue">불참/미이행</option>
       </select>
     </div>
 
@@ -301,6 +362,22 @@
 
   <div id="toastMsg"></div>
 
+  <!-- 빠른 상태 체크 모달 (날짜/요일별 + 담당자별) -->
+  <div class="modal" id="quickCheckModal" onclick="if(event.target === this) closeQuickCheck()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px;" id="qcTitle">사역 상태 체크</h3>
+        <button type="button" style="background:#eff6ff; color:#1e3a8a; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700;" onclick="qcMarkAllDone()">이 날 전원 완료</button>
+      </div>
+      <div class="qc-dates" id="qcDateTabs"></div>
+      <div id="qcOwnerList"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-cancel" onclick="closeQuickCheck()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="saveQuickCheck()">체크 저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 일정 상세 및 추가/수정 모달 -->
   <div class="modal" id="modal" onclick="if(event.target === this) closeModal()">
     <div class="modal-box">
@@ -316,8 +393,8 @@
 
       <div class="form-group"><label>상세사역</label><input type="text" id="fDetail" placeholder="상세 내용 입력"></div>
       <div class="form-row">
-        <div class="form-group"><label>예정일 (시작)</label><input type="date" id="fDue"></div>
-        <div class="form-group"><label>종료일 (기간 설정 시)</label><input type="date" id="fEnd"></div>
+        <div class="form-group"><label>예정일 (시작)</label><input type="date" id="fDue" onchange="renderDetailCheckEditor()"></div>
+        <div class="form-group"><label>종료일 (기간 설정 시)</label><input type="date" id="fEnd" onchange="renderDetailCheckEditor()"></div>
       </div>
 
       <div class="form-group">
@@ -329,6 +406,23 @@
           </button>
           <div class="multi-select-menu" id="fOwnerGroup"></div>
         </div>
+      </div>
+
+      <div class="form-group">
+        <label>전체 상태</label>
+        <select id="fStatus">
+          <option value="진행중">진행중</option>
+          <option value="완료">완료</option>
+          <option value="불참">불참</option>
+          <option value="미이행">미이행</option>
+          <option value="보류">보류</option>
+        </select>
+      </div>
+
+      <!-- 요일/날짜별 · 담당자별 세부 체크 -->
+      <div class="form-group">
+        <label>날짜(요일)별 · 담당자별 상태 체크</label>
+        <div class="detail-check-box" id="detailCheckEditor"></div>
       </div>
 
       <div class="form-group">
@@ -344,10 +438,7 @@
       </div>
 
       <div class="form-group"><label>비고</label><textarea id="fNote" rows="2"></textarea></div>
-      <label class="check-row">
-        <input type="checkbox" id="fChecked">
-        <span>사역 완료 처리</span>
-      </label>
+
       <div class="btn-row">
         <button type="button" class="btn btn-danger" id="deleteBtn" onclick="deleteCurrentSchedule()" style="display:none;">삭제</button>
         <button type="button" class="btn btn-cancel" onclick="closeModal()">닫기</button>
@@ -361,6 +452,9 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxDcnMe6wrhWTWyFXDkMk9b08vYdpB8STKgMK9QzzGHD5UDz3v9WLHFG66gA4Y6rdY2vA/exec';
 
     const STORAGE_KEY = 'ministry_user_email_v2';
+    const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+    const STATUS_OPTIONS = ['진행중', '완료', '불참', '미이행'];
+
     let activeEmail = '';
     let appData = { userEmail: '', members: [], tasks: [], items: [] };
     let lastKnownTimestamp = '0';
@@ -371,6 +465,12 @@
     let modalClosedAt = 0;
     let pendingOpenTempId = null;
     let toastTimer = null;
+
+    // 편집 중인 checkMap & 빠른 체크 상태
+    let editingCheckMap = {};
+    let qcTargetItem = null;
+    let qcDraftMap = {};
+    let qcSelectedDate = '';
 
     function showToast(msg, duration = 2000) {
       const el = document.getElementById('toastMsg');
@@ -402,6 +502,35 @@
     function getTodayStr() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDatesInRange(startStr, endStr) {
+      if (!startStr) return [];
+      const end = endStr && endStr >= startStr ? endStr : startStr;
+      const dates = [];
+      const cur = new Date(startStr + 'T00:00:00');
+      const last = new Date(end + 'T00:00:00');
+      let guard = 0;
+      while (cur <= last && guard < 62) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        const d = String(cur.getDate()).padStart(2, '0');
+        dates.push(`${y}-${m}-${d}`);
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return dates;
+    }
+
+    function formatDateWithDay(ds) {
+      const dt = new Date(ds + 'T00:00:00');
+      const parts = ds.split('-');
+      return `${Number(parts[1])}/${Number(parts[2])}(${WEEKDAYS_KO[dt.getDay()]})`;
+    }
+
+    function getOwnerList(ownerStr) {
+      const arr = ownerStr ? ownerStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+      return arr.length > 0 ? arr : ['전체'];
     }
 
     let curDate = new Date();
@@ -535,6 +664,11 @@
       render();
     }
 
+    function isModalOpen() {
+      return document.getElementById('modal').classList.contains('open') ||
+             document.getElementById('quickCheckModal').classList.contains('open');
+    }
+
     function onMutationSuccess(res) {
       pendingRequests = Math.max(0, pendingRequests - 1);
       if (!res || !res.authorized) {
@@ -561,7 +695,6 @@
             document.getElementById('editRowNum').value = res.rowNum;
           }
 
-          // 저장 완료를 기다리던 클릭이 있었다면 즉시 상세/수정 창 열기
           if (pendingOpenTempId && String(pendingOpenTempId) === String(res.tempId)) {
             pendingOpenTempId = null;
             hideToast();
@@ -570,9 +703,7 @@
             return;
           }
         }
-        if (!document.getElementById('modal').classList.contains('open')) {
-          render();
-        }
+        if (!isModalOpen()) render();
       }
     }
 
@@ -607,7 +738,7 @@
       }
       container.innerHTML = allOwners.map(m => `
         <label class="task-checkbox-item">
-          <input type="checkbox" name="fOwnerChk" value="${m}" onchange="updateOwnerSelectText()">
+          <input type="checkbox" name="fOwnerChk" value="${m}" onchange="updateOwnerSelectText(); renderDetailCheckEditor();">
           <span>${m}</span>
         </label>
       `).join('');
@@ -638,13 +769,48 @@
       });
     }
 
+    // 특정 날짜의 요약 상태 계산
+    function getDateSummary(it, ds) {
+      const owners = getOwnerList(it.owner);
+      const dayMap = (it.checkMap && it.checkMap[ds]) || {};
+      const defaultSt = it.status || (it.checked ? '완료' : '진행중');
+
+      const ownerStates = owners.map(o => ({
+        owner: o,
+        status: dayMap[o] || defaultSt
+      }));
+
+      const allDone = ownerStates.every(s => s.status === '완료');
+      const hasIssue = ownerStates.some(s => s.status === '불참' || s.status === '미이행');
+      const doneCount = ownerStates.filter(s => s.status === '완료').length;
+
+      let label = defaultSt;
+      let cssClass = 'st-' + defaultSt;
+      if (allDone) {
+        label = '완료';
+        cssClass = 'st-완료';
+      } else if (hasIssue) {
+        const issueItem = ownerStates.find(s => s.status === '불참' || s.status === '미이행');
+        label = ownerStates.length > 1 ? `${issueItem.status} 포함` : issueItem.status;
+        cssClass = 'st-' + issueItem.status;
+      } else if (doneCount > 0) {
+        label = `부분완료 ${doneCount}/${ownerStates.length}`;
+        cssClass = 'st-진행중';
+      }
+
+      return { ownerStates, allDone, hasIssue, label, cssClass };
+    }
+
     function getFiltered() {
       const o = document.getElementById('filterOwner').value;
       const s = document.getElementById('filterStatus').value;
       return appData.items.filter(it => {
         if (o && !it.owner.includes(o)) return false;
-        if (s === 'todo' && it.checked) return false;
-        if (s === 'done' && !it.checked) return false;
+        const st = it.status || (it.checked ? '완료' : '진행중');
+        const mapStr = JSON.stringify(it.checkMap || {});
+        if (s === 'todo' && st === '완료') return false;
+        if (s === 'done' && st !== '완료') return false;
+        if (s === 'issue' && st !== '불참' && st !== '미이행' && !mapStr.includes('불참') && !mapStr.includes('미이행')) return false;
         return true;
       });
     }
@@ -724,9 +890,11 @@
         const isSelected = !showAllMode && ds === selectedDate;
 
         const maxDots = 4;
-        const dotsHtml = dayItems.slice(0, maxDots).map(it =>
-          `<span class="dot ${it.checked ? 'done' : ''}" style="background:${it.color || '#2563eb'};"></span>`
-        ).join('') + (dayItems.length > maxDots ? `<span class="dot-more">+${dayItems.length - maxDots}</span>` : '');
+        const dotsHtml = dayItems.slice(0, maxDots).map(it => {
+          const sum = getDateSummary(it, ds);
+          const cls = sum.allDone ? 'done' : (sum.hasIssue ? 'issue' : '');
+          return `<span class="dot ${cls}" style="background:${it.color || '#2563eb'};"></span>`;
+        }).join('') + (dayItems.length > maxDots ? `<span class="dot-more">+${dayItems.length - maxDots}</span>` : '');
 
         html += `
           <div class="cal-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectDate('${ds}')">
@@ -773,8 +941,17 @@
 
       listEl.innerHTML = displayList.map(it => {
         const isSaving = Number(it.rowNum) < 0;
+        const targetDate = showAllMode ? (it.dueDate || selectedDate) : selectedDate;
+        const sum = getDateSummary(it, targetDate);
+
+        const ownerPillsHtml = sum.ownerStates.length > 0
+          ? `<div class="owner-status-list">${sum.ownerStates.map(os =>
+              `<span class="owner-pill st-${os.status}">${os.owner}: ${os.status}</span>`
+            ).join('')}</div>`
+          : '';
+
         return `
-        <div class="card ${it.checked ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
+        <div class="card ${sum.allDone ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
           <div class="card-body" onclick="openModalByRow('${it.rowNum}')">
             <div class="card-meta">
               <span class="badge badge-date">${formatPeriod(it)}</span>
@@ -782,38 +959,163 @@
             </div>
             <div class="card-title">${it.task || '(담당사역 미지정)'}</div>
             ${it.detail ? `<div class="card-detail">${it.detail}</div>` : ''}
-            <div class="card-owner">담당: ${it.owner || '미지정'}</div>
+            ${ownerPillsHtml}
           </div>
-          <label class="complete-box" onclick="event.stopPropagation()">
-            <input type="checkbox" class="chk" ${it.checked ? 'checked' : ''} onchange="onToggle('${it.rowNum}', this.checked)">
-            <span class="chk-label">${it.checked ? '완료됨' : '완료 확인'}</span>
-          </label>
+          <div class="complete-box" onclick="event.stopPropagation(); openQuickCheck('${it.rowNum}', '${targetDate}')">
+            <div class="status-chip ${sum.cssClass}">${sum.label}</div>
+            <span class="status-sub">눌러서 체크</span>
+          </div>
         </div>
       `;
       }).join('');
     }
 
-    function onToggle(rowId, checked) {
+    // =========================================================================
+    // 빠른 상태 체크 모달 (요일별 · 담당자별)
+    // =========================================================================
+    function openQuickCheck(rowId, dateStr) {
       const strId = String(rowId);
-      const target = appData.items.find(it =>
+      const item = appData.items.find(it =>
         String(it.rowNum) === strId ||
         (it.tempId && String(it.tempId) === strId)
       );
-      if (target) {
-        target.checked = checked;
-        target.status = checked ? '완료' : '진행중';
-        requestAnimationFrame(() => render());
+      if (!item) return;
+      if (Number(item.rowNum) < 0) {
+        showToast('시트에 저장 중입니다. 잠시 후 다시 눌러주세요.');
+        return;
       }
-      const numRow = Number(target ? target.rowNum : rowId);
-      if (!numRow || numRow < 0) return;
+
+      qcTargetItem = item;
+      qcDraftMap = JSON.parse(JSON.stringify(item.checkMap || {}));
+      const dates = getDatesInRange(item.dueDate, item.endDate);
+      qcSelectedDate = dates.includes(dateStr) ? dateStr : (dates[0] || getTodayStr());
+
+      document.getElementById('qcTitle').textContent = (item.task || '사역') + ' 상태 체크';
+      renderQuickCheckModal();
+      document.body.style.overflow = 'hidden';
+      document.getElementById('quickCheckModal').classList.add('open');
+    }
+
+    function closeQuickCheck() {
+      document.body.style.overflow = '';
+      document.getElementById('quickCheckModal').classList.remove('open');
+      modalClosedAt = Date.now();
+    }
+
+    function renderQuickCheckModal() {
+      if (!qcTargetItem) return;
+      const dates = getDatesInRange(qcTargetItem.dueDate, qcTargetItem.endDate);
+      const dateTabsEl = document.getElementById('qcDateTabs');
+
+      if (dates.length > 0) {
+        dateTabsEl.style.display = 'flex';
+        dateTabsEl.innerHTML = dates.map(ds => `
+          <button type="button" class="qc-date-pill ${ds === qcSelectedDate ? 'active' : ''}" onclick="selectQcDate('${ds}')">
+            ${formatDateWithDay(ds)}
+          </button>
+        `).join('');
+      } else {
+        dateTabsEl.style.display = 'none';
+      }
+
+      const owners = getOwnerList(qcTargetItem.owner);
+      const dayMap = qcDraftMap[qcSelectedDate] || {};
+      const defaultSt = qcTargetItem.status || (qcTargetItem.checked ? '완료' : '진행중');
+
+      document.getElementById('qcOwnerList').innerHTML = owners.map(owner => {
+        const currentSt = dayMap[owner] || defaultSt;
+        return `
+          <div class="qc-owner-card">
+            <div class="qc-owner-name">👤 ${owner}</div>
+            <div class="qc-btn-grid">
+              ${STATUS_OPTIONS.map(st => `
+                <button type="button"
+                  class="qc-status-btn ${currentSt === st ? 'active st-' + st : ''}"
+                  onclick="setQcStatus('${owner.replace(/'/g, "\\'")}', '${st}')">
+                  ${st}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectQcDate(ds) {
+      qcSelectedDate = ds;
+      renderQuickCheckModal();
+    }
+
+    function setQcStatus(owner, status) {
+      if (!qcDraftMap[qcSelectedDate]) qcDraftMap[qcSelectedDate] = {};
+      qcDraftMap[qcSelectedDate][owner] = status;
+      renderQuickCheckModal();
+    }
+
+    function qcMarkAllDone() {
+      if (!qcTargetItem) return;
+      const owners = getOwnerList(qcTargetItem.owner);
+      if (!qcDraftMap[qcSelectedDate]) qcDraftMap[qcSelectedDate] = {};
+      owners.forEach(o => { qcDraftMap[qcSelectedDate][o] = '완료'; });
+      renderQuickCheckModal();
+    }
+
+    function computeOverallStatus(item, checkMap) {
+      const dates = getDatesInRange(item.dueDate, item.endDate);
+      const owners = getOwnerList(item.owner);
+      if (dates.length === 0) return item.status || '진행중';
+
+      let allDone = true;
+      let anyChecked = false;
+      let hasIssue = false;
+
+      dates.forEach(ds => {
+        const dayMap = checkMap[ds] || {};
+        owners.forEach(o => {
+          const st = dayMap[o];
+          if (st) anyChecked = true;
+          if (st !== '완료') allDone = false;
+          if (st === '불참' || st === '미이행') hasIssue = true;
+        });
+      });
+
+      if (!anyChecked) return item.status || '진행중';
+      if (allDone) return '완료';
+      if (hasIssue && dates.length === 1 && owners.length === 1) {
+        return checkMap[dates[0]][owners[0]];
+      }
+      return '진행중';
+    }
+
+    function saveQuickCheck() {
+      if (!qcTargetItem) return;
+      qcTargetItem.checkMap = qcDraftMap;
+      const overall = computeOverallStatus(qcTargetItem, qcDraftMap);
+      qcTargetItem.status = overall;
+      qcTargetItem.checked = overall === '완료';
+
+      const targetRow = Number(qcTargetItem.rowNum);
+      const daySummary = Object.entries(qcDraftMap[qcSelectedDate] || {}).map(([k, v]) => `${k}:${v}`).join(', ');
+      const logDetail = `[${formatDateWithDay(qcSelectedDate)}] ${daySummary || overall}`;
+
+      closeQuickCheck();
+      render();
+
       pendingRequests++;
-      callApi('toggleComplete', { rowNum: numRow, isChecked: checked })
+      callApi('updateDetailCheck', {
+        rowNum: targetRow,
+        checkMap: qcDraftMap,
+        overallStatus: overall,
+        logDetail: logDetail
+      })
         .then(onMutationSuccess)
         .catch(onMutationError);
     }
 
+    // =========================================================================
+    // 상세/수정 모달
+    // =========================================================================
     function onFabClick() {
-      // 모달 닫힘 직후 우측 하단 고스트 터치 방지
       if (Date.now() - modalClosedAt < 400) return;
       pendingOpenTempId = null;
       openModal(null);
@@ -829,7 +1131,6 @@
         refreshData(false);
         return;
       }
-      // 아직 시트에 저장 중(tempId 상태)이면 저장이 끝난 직후 자동으로 수정 창 열기
       if (Number(item.rowNum) < 0) {
         pendingOpenTempId = strId;
         showToast('시트에 저장 중입니다. 완료 후 바로 열립니다...', 0);
@@ -872,12 +1173,57 @@
       document.getElementById('fOwnerGroup').classList.remove('open');
       updateOwnerSelectText();
 
-      document.getElementById('fNote').value = item ? item.note : '';
-      document.getElementById('fChecked').checked = item ? Boolean(item.checked) : false;
+      document.getElementById('fStatus').value = item ? (item.status || (item.checked ? '완료' : '진행중')) : '진행중';
+      editingCheckMap = item && item.checkMap ? JSON.parse(JSON.stringify(item.checkMap)) : {};
+      renderDetailCheckEditor();
 
+      document.getElementById('fNote').value = item ? item.note : '';
       setSelectedColor(item ? item.color : '#2563eb');
       document.body.style.overflow = 'hidden';
       document.getElementById('modal').classList.add('open');
+    }
+
+    function renderDetailCheckEditor() {
+      const container = document.getElementById('detailCheckEditor');
+      const due = document.getElementById('fDue').value;
+      const end = document.getElementById('fEnd').value;
+      const dates = getDatesInRange(due, end);
+      const checkedOwners = Array.from(document.querySelectorAll('input[name="fOwnerChk"]:checked')).map(cb => cb.value);
+      const owners = checkedOwners.length > 0 ? checkedOwners : ['전체'];
+      const defaultSt = document.getElementById('fStatus').value || '진행중';
+
+      if (dates.length === 0) {
+        container.innerHTML = '<div style="font-size:12px;color:#64748b;">예정일을 입력하면 날짜(요일)별 체크가 표시됩니다.</div>';
+        return;
+      }
+
+      container.innerHTML = dates.map(ds => {
+        const dayMap = editingCheckMap[ds] || {};
+        return `
+          <div class="dc-day-block">
+            <div class="dc-day-title">
+              <span>📅 ${formatDateWithDay(ds)}</span>
+            </div>
+            ${owners.map(owner => {
+              const val = dayMap[owner] || defaultSt;
+              return `
+                <div class="dc-owner-row">
+                  <span class="dc-owner-name">${owner}</span>
+                  <select class="dc-select st-${val}" onchange="onDetailCheckChange('${ds}', '${owner.replace(/'/g, "\\'")}', this)">
+                    ${STATUS_OPTIONS.map(st => `<option value="${st}" ${val === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onDetailCheckChange(ds, owner, selectEl) {
+      if (!editingCheckMap[ds]) editingCheckMap[ds] = {};
+      editingCheckMap[ds][owner] = selectEl.value;
+      selectEl.className = 'dc-select st-' + selectEl.value;
     }
 
     function closeModal() {
@@ -914,6 +1260,7 @@
         tempIdVal = -Date.now();
       }
 
+      const selectedStatus = document.getElementById('fStatus').value || '진행중';
       const payload = {
         rowNum: rowNumVal,
         tempId: tempIdVal,
@@ -926,20 +1273,20 @@
         owner: checkedOwners.join(', '),
         color: selectedColor,
         note: document.getElementById('fNote').value,
-        checked: document.getElementById('fChecked').checked
+        status: selectedStatus,
+        checked: selectedStatus === '완료',
+        checkMap: editingCheckMap
       };
 
       if (existingIndex >= 0) {
         appData.items[existingIndex] = {
           ...appData.items[existingIndex],
-          ...payload,
-          status: payload.checked ? '완료' : '진행중'
+          ...payload
         };
       } else {
         appData.items.push({
           ...payload,
-          rowNum: tempIdVal,
-          status: payload.checked ? '완료' : '진행중'
+          rowNum: tempIdVal
         });
       }
 
@@ -986,7 +1333,7 @@
 
     function refreshData(isAuto) {
       if (!activeEmail) return;
-      if (isAuto && (pendingRequests > 0 || document.getElementById('modal').classList.contains('open'))) return;
+      if (isAuto && (pendingRequests > 0 || isModalOpen())) return;
       if (!isAuto) {
         const rBtn = document.getElementById('refreshBtn');
         if (rBtn) { rBtn.textContent = '불러오는 중...'; rBtn.disabled = true; }
@@ -1001,7 +1348,7 @@
       if (!document.hidden && activeEmail &&
           pendingRequests === 0 &&
           document.getElementById('mainApp').style.display === 'block' &&
-          !document.getElementById('modal').classList.contains('open')) {
+          !isModalOpen()) {
         callApi('checkLastModified', { clientTimestamp: lastKnownTimestamp })
           .then(function(res) {
             if (res && res.changed) {
