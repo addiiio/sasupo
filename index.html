@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>사역지원부 일정 관리</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사역지원부 일정</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
     body { margin: 0; background: #f4f6f9; color: #1e293b; padding-bottom: 80px; }
@@ -12,6 +12,7 @@
     .header-top h1 { margin: 0; font-size: 17px; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .refresh-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 12px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+    .refresh-btn:active { background: rgba(255,255,255,0.35); }
     .user-badge { font-size: 11px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; cursor: pointer; }
 
     .filters { display: flex; gap: 6px; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
@@ -19,27 +20,39 @@
       padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;
     }
 
+    /* 상단 미니 달력 */
     .cal-wrap { background: #fff; margin: 10px 12px; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .cal-title { font-size: 15px; font-weight: 700; }
-    .cal-nav { display: flex; gap: 6px; }
+    .cal-title { font-size: 15px; font-weight: 700; color: #1e293b; }
+    .cal-nav { display: flex; gap: 6px; align-items: center; }
     .cal-nav button { background: #f1f5f9; border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; }
     .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
     .cal-weekdays div:first-child { color: #ef4444; }
     .cal-weekdays div:last-child { color: #2563eb; }
     .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-cell { min-height: 46px; border-radius: 8px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer; border: 1.5px solid transparent; }
+    .cal-cell {
+      min-height: 46px; border-radius: 8px; padding: 4px 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      cursor: pointer; border: 1.5px solid transparent; transition: background 0.15s;
+    }
+    .cal-cell:active { background: #f1f5f9; }
     .cal-cell.today .cal-num { background: #dbeafe; color: #1e40af; font-weight: 700; }
     .cal-cell.selected { background: #eff6ff; border-color: #1e3a8a; }
     .cal-cell.selected .cal-num { background: #1e3a8a; color: #fff; font-weight: 700; }
     .cal-num { width: 22px; height: 22px; line-height: 22px; text-align: center; font-size: 12px; border-radius: 50%; margin-bottom: 3px; }
-    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; }
-    .dot.done { opacity: 0.45; }
-    .dot-more { font-size: 9px; color: #64748b; line-height: 7px; font-weight: 700; }
+    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #2563eb;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 8px; font-weight: 900; line-height: 1;
+    }
+    .dot.done { opacity: 0.8; }
+    .dot.done::after { content: '✓'; }
+    .dot-more { font-size: 9px; color: #64748b; line-height: 10px; font-weight: 700; }
 
+    /* 하단 선택 날짜 일정 섹션 */
     .section-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 14px 0; margin-top: 4px; }
-    .section-title { font-size: 14px; font-weight: 700; }
+    .section-title { font-size: 14px; font-weight: 700; color: #1e293b; }
     .section-count { font-size: 12px; color: #2563eb; font-weight: 600; margin-left: 4px; }
     .toggle-all-btn { background: #e2e8f0; border: none; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 600; color: #334155; cursor: pointer; }
     .toggle-all-btn.active { background: #1e3a8a; color: #fff; }
@@ -48,13 +61,14 @@
     .card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; gap: 12px; align-items: center; justify-content: space-between; border-left: 5px solid #2563eb; }
     .card.done { opacity: 0.65; background: #f8fafc; border-left-color: #94a3b8 !important; }
     .card-body { flex: 1; cursor: pointer; }
-    .card-meta { display: flex; gap: 6px; font-size: 11px; margin-bottom: 4px; }
-    .badge-date { padding: 2px 7px; border-radius: 6px; font-weight: 600; background: #f1f5f9; color: #475569; }
+    .card-meta { display: flex; gap: 6px; font-size: 11px; margin-bottom: 4px; flex-wrap: wrap; }
+    .badge { padding: 2px 7px; border-radius: 6px; font-weight: 600; background: #dbeafe; color: #1e40af; }
+    .badge-date { background: #f1f5f9; color: #475569; }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .card-detail { font-size: 13px; color: #475569; margin-bottom: 6px; }
     .card-owner { font-size: 12px; color: #64748b; }
 
-    .complete-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 12px; border-left: 1px solid #f1f5f9; min-width: 60px; cursor: pointer; }
+    .complete-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-left: 12px; border-left: 1px solid #f1f5f9; min-width: 60px; cursor: pointer; }
     .chk { width: 24px; height: 24px; accent-color: #1e3a8a; cursor: pointer; margin: 0; }
     .chk-label { font-size: 11px; font-weight: 700; color: #1e3a8a; white-space: nowrap; }
     .card.done .chk-label { color: #16a34a; }
@@ -67,24 +81,28 @@
     .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #475569; }
-    .form-group input[type="text"], .form-group input[type="date"], .form-group textarea { width: 100%; }
+    .form-group select, .form-group input[type="text"], .form-group input[type="date"], .form-group textarea { width: 100%; }
 
+    /* 담당사역 중복 체크박스 그룹 */
     .task-checkbox-group { display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
-    .task-checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-    .task-checkbox-item input { width: 16px; height: 16px; accent-color: #1e3a8a; margin: 0; }
+    .task-checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .task-checkbox-item input { width: 16px; height: 16px; accent-color: #1e3a8a; margin: 0; cursor: pointer; }
 
+    /* 동그라미 색상 팔레트 선택 */
     .color-picker { display: flex; gap: 10px; align-items: center; }
-    .color-opt { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .color-opt { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.15s; }
     .color-opt.selected { border-color: #1e293b; transform: scale(1.15); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
     .check-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
-    .check-row input { width: 18px; height: 18px; accent-color: #16a34a; margin: 0; }
-    .check-row span { font-size: 13px; font-weight: 600; }
+    .check-row input { width: 18px; height: 18px; accent-color: #16a34a; margin: 0; cursor: pointer; }
+    .check-row span { font-size: 13px; font-weight: 600; color: #1e293b; }
     .btn-row { display: flex; gap: 8px; margin-top: 14px; }
     .btn { flex: 1; padding: 11px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-primary { background: #1e3a8a; color: #fff; }
     .btn-cancel { background: #e2e8f0; color: #334155; }
+    .btn-danger { background: #fee2e2; color: #dc2626; flex: 0.7; }
 
+    /* 로그인 & 권한 없음 화면 */
     #loginScreen, #denyScreen { display: none; position: fixed; inset: 0; background: #f8fafc; z-index: 50; align-items: center; justify-content: center; padding: 20px; text-align: center; }
     .auth-card { background: #fff; padding: 30px 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%; max-width: 340px; }
     .auth-card h2 { margin: 0 0 8px; font-size: 18px; color: #1e3a8a; }
@@ -97,7 +115,7 @@
   </style>
 </head>
 <body>
-  <!-- 이메일 입력 화면 (URL 파라미터가 없을 때만 표시) -->
+  <!-- 1회 이메일 로그인 화면 -->
   <div id="loginScreen">
     <div class="auth-card">
       <div style="font-size:40px;margin-bottom:10px;">✉️</div>
@@ -144,8 +162,10 @@
       </select>
     </div>
 
+    <!-- 상단 미니 달력 -->
     <div class="cal-wrap" id="calView"></div>
 
+    <!-- 하단 일정 목록 헤더 -->
     <div class="section-bar">
       <div>
         <span class="section-title" id="sectionTitle">오늘 일정</span>
@@ -154,26 +174,38 @@
       <button class="toggle-all-btn" id="toggleAllBtn" onclick="toggleShowAll()">전체 일정 보기</button>
     </div>
 
+    <!-- 하단 일정 카드 목록 -->
     <div id="listView" class="list">불러오는 중...</div>
+
     <button class="fab" onclick="openModal(null)">+</button>
   </div>
 
-  <!-- 일정 추가/수정 모달 -->
+  <!-- 일정 상세 및 추가/수정 모달 -->
   <div class="modal" id="modal">
     <div class="modal-box">
       <h3 style="margin-top:0;" id="modalTitle">사역 일정 상세 / 수정</h3>
       <input type="hidden" id="editRowNum">
       <input type="hidden" id="editDoneDate">
+
+      <!-- 담당사역 중복 선택 체크박스 그룹 -->
       <div class="form-group">
         <label>담당사역 (중복 선택 가능)</label>
         <div class="task-checkbox-group" id="fTaskGroup"></div>
       </div>
+
       <div class="form-group"><label>상세사역</label><input type="text" id="fDetail" placeholder="상세 내용 입력"></div>
+
       <div class="form-row">
         <div class="form-group"><label>예정일 (시작)</label><input type="date" id="fDue"></div>
         <div class="form-group"><label>종료일 (기간 설정 시)</label><input type="date" id="fEnd"></div>
       </div>
-      <div class="form-group"><label>담당자</label><input type="text" id="fOwner" placeholder="예: 정예찬, 김하진"></div>
+
+      <div class="form-group">
+        <label>담당자</label>
+        <select id="fOwner"><option value="">담당자 선택</option></select>
+      </div>
+
+      <!-- 달력 동그라미 색상 지정 -->
       <div class="form-group">
         <label>달력 표시 색상</label>
         <div class="color-picker" id="colorPicker">
@@ -185,9 +217,16 @@
           <div class="color-opt" style="background:#db2777;" data-color="#db2777" onclick="selectColor(this)"></div>
         </div>
       </div>
+
       <div class="form-group"><label>비고</label><textarea id="fNote" rows="2"></textarea></div>
-      <label class="check-row"><input type="checkbox" id="fChecked"><span>사역 완료 처리</span></label>
+
+      <label class="check-row">
+        <input type="checkbox" id="fChecked">
+        <span>사역 완료 처리</span>
+      </label>
+
       <div class="btn-row">
+        <button class="btn btn-danger" id="deleteBtn" onclick="deleteCurrentSchedule()" style="display:none;">삭제</button>
         <button class="btn btn-cancel" onclick="closeModal()">닫기</button>
         <button class="btn btn-primary" onclick="submitForm()">저장</button>
       </div>
@@ -195,14 +234,24 @@
   </div>
 
   <script>
-    // ★★★ 아래 1줄에 1단계에서 복사한 웹앱 URL을 꼭 넣어주세요! ★★★
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxDcnMe6wrhWTWyFXDkMk9b08vYdpB8STKgMK9QzzGHD5UDz3v9WLHFG66gA4Y6rdY2vA/exec';
+    // ★ 여기에 Apps Script 웹앱 배포 URL(/exec)을 붙여넣으세요 ★
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxDcnMe6wrhWTWyFXDkMk9b08vYdpB8STKgMK9QzzGHD5UDz3v9WLHFG66gA4Y6rdY2vA/exec';
 
     const STORAGE_KEY = 'ministry_user_email_v2';
     let activeEmail = '';
     let appData = { userEmail: '', members: [], tasks: [], items: [] };
     let lastKnownTimestamp = '0';
     let selectedColor = '#2563eb';
+    let pendingRequests = 0;
+
+    async function callApi(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('서버 응답 오류 (' + res.status + ')');
+      return await res.json();
+    }
 
     function getTodayStr() {
       const now = new Date();
@@ -214,16 +263,9 @@
     let showAllMode = false;
 
     window.onload = function() {
-      // 1순위: URL 파라미터(?email=...) 확인
-      const urlParams = new URLSearchParams(window.location.search);
-      const paramEmail = (urlParams.get('email') || '').trim().toLowerCase();
-
-      // 2순위: 브라우저에 저장된 이메일 확인
-      const savedEmail = (localStorage.getItem(STORAGE_KEY) || '').trim().toLowerCase();
-
-      const targetEmail = paramEmail || savedEmail;
-      if (targetEmail) {
-        loadWithEmail(targetEmail);
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        loadWithEmail(saved);
       } else {
         document.getElementById('loginScreen').style.display = 'flex';
       }
@@ -254,27 +296,13 @@
 
     function loadWithEmail(email) {
       activeEmail = email;
-      callGasApi({ action: 'getInitialData', userEmail: email }, init);
-    }
-
-    async function callGasApi(bodyObj, callback) {
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(bodyObj),
-          redirect: 'follow'
-        });
-        const data = await res.json();
-        callback(data);
-      } catch (err) {
-        console.error(err);
-        if (callback === init) {
+      callApi({ action: 'getInitialData', userEmail: email })
+        .then(init)
+        .catch(err => {
           document.getElementById('loginBtn').textContent = '접속하기';
           document.getElementById('loginBtn').disabled = false;
-          alert('서버 연결에 실패했습니다. 웹앱 URL과 배포 상태를 확인해 주세요.');
-        }
-      }
+          alert('데이터 불러오기 오류: ' + err.message);
+        });
     }
 
     function logoutAndRetry() {
@@ -314,13 +342,28 @@
 
       appData = data;
       document.getElementById('userBadge').textContent = data.userEmail;
+
       const ownerSel = document.getElementById('filterOwner');
       const prevOwner = ownerSel.value;
       ownerSel.innerHTML = '<option value="">전체 담당자</option>' + data.members.map(m => `<option>${m}</option>`).join('');
       ownerSel.value = prevOwner;
 
+      const modalOwnerSel = document.getElementById('fOwner');
+      modalOwnerSel.innerHTML = '<option value="">담당자 선택</option>' + data.members.map(m => `<option value="${m}">${m}</option>`).join('');
+
       renderTaskCheckboxes(data.tasks);
       render();
+    }
+
+    function onMutationSuccess(data) {
+      pendingRequests = Math.max(0, pendingRequests - 1);
+      if (pendingRequests === 0) init(data);
+    }
+
+    function onMutationError(err) {
+      pendingRequests = Math.max(0, pendingRequests - 1);
+      alert('저장 중 오류가 발생했습니다: ' + (err && err.message ? err.message : '알 수 없는 오류'));
+      refreshData(true);
     }
 
     function renderTaskCheckboxes(tasks) {
@@ -331,7 +374,8 @@
       }
       container.innerHTML = tasks.map(t => `
         <label class="task-checkbox-item">
-          <input type="checkbox" name="fTaskChk" value="${t}"><span>${t}</span>
+          <input type="checkbox" name="fTaskChk" value="${t}">
+          <span>${t}</span>
         </label>
       `).join('');
     }
@@ -345,7 +389,8 @@
     function setSelectedColor(colorHex) {
       selectedColor = colorHex || '#2563eb';
       document.querySelectorAll('.color-opt').forEach(opt => {
-        opt.classList.toggle('selected', opt.getAttribute('data-color') === selectedColor);
+        const isMatch = opt.getAttribute('data-color') === selectedColor;
+        opt.classList.toggle('selected', isMatch);
       });
     }
 
@@ -368,17 +413,42 @@
 
     function formatPeriod(it) {
       if (!it.dueDate && !it.endDate) return '날짜 미정';
-      if (it.dueDate && it.endDate && it.dueDate !== it.endDate) return `예정: ${it.dueDate} ~ ${it.endDate}`;
+      if (it.dueDate && it.endDate && it.dueDate !== it.endDate) {
+        return `예정: ${it.dueDate} ~ ${it.endDate}`;
+      }
       if (it.dueDate) return `예정일: ${it.dueDate}`;
       if (it.endDate) return `종료일: ${it.endDate}`;
       return '날짜 미정';
     }
 
-    function selectDate(ds) { selectedDate = ds; showAllMode = false; render(); }
-    function toggleShowAll() { showAllMode = !showAllMode; render(); }
-    function goToday() { curDate = new Date(); selectedDate = getTodayStr(); showAllMode = false; render(); }
-    function moveMonth(delta) { curDate.setMonth(curDate.getMonth() + delta); render(); }
-    function render() { const list = getFiltered(); renderCal(list); renderList(list); }
+    function selectDate(ds) {
+      selectedDate = ds;
+      showAllMode = false;
+      render();
+    }
+
+    function toggleShowAll() {
+      showAllMode = !showAllMode;
+      render();
+    }
+
+    function goToday() {
+      curDate = new Date();
+      selectedDate = getTodayStr();
+      showAllMode = false;
+      render();
+    }
+
+    function moveMonth(delta) {
+      curDate.setMonth(curDate.getMonth() + delta);
+      render();
+    }
+
+    function render() {
+      const filteredList = getFiltered();
+      renderCal(filteredList);
+      renderList(filteredList);
+    }
 
     function renderCal(list) {
       const y = curDate.getFullYear(), m = curDate.getMonth();
@@ -395,15 +465,20 @@
             <button onclick="moveMonth(1)">▶</button>
           </div>
         </div>
-        <div class="cal-weekdays"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
-        <div class="cal-days">`;
+        <div class="cal-weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-days">
+      `;
 
       for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
       for (let d = 1; d <= lastDate; d++) {
         const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const dayItems = list.filter(it => isItemOnDate(it, ds));
         const isToday = ds === todayStr;
         const isSelected = !showAllMode && ds === selectedDate;
+
         const maxDots = 4;
         const dotsHtml = dayItems.slice(0, maxDots).map(it =>
           `<span class="dot ${it.checked ? 'done' : ''}" style="background:${it.color || '#2563eb'};"></span>`
@@ -413,14 +488,18 @@
           <div class="cal-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectDate('${ds}')">
             <div class="cal-num">${d}</div>
             <div class="cal-dots">${dotsHtml}</div>
-          </div>`;
+          </div>
+        `;
       }
       html += '</div>';
       document.getElementById('calView').innerHTML = html;
     }
 
     function renderList(filteredList) {
-      const displayList = showAllMode ? filteredList : filteredList.filter(it => isItemOnDate(it, selectedDate));
+      const displayList = showAllMode
+        ? filteredList
+        : filteredList.filter(it => isItemOnDate(it, selectedDate));
+
       const titleEl = document.getElementById('sectionTitle');
       const countEl = document.getElementById('sectionCount');
       const btnEl = document.getElementById('toggleAllBtn');
@@ -431,9 +510,10 @@
         btnEl.classList.add('active');
       } else {
         const parts = selectedDate.split('-');
-        titleEl.textContent = selectedDate === getTodayStr()
+        const label = selectedDate === getTodayStr()
           ? `오늘 (${Number(parts[1])}월 ${Number(parts[2])}일)`
           : `${Number(parts[1])}월 ${Number(parts[2])}일 사역 일정`;
+        titleEl.textContent = label;
         btnEl.textContent = '전체 일정 보기';
         btnEl.classList.remove('active');
       }
@@ -450,7 +530,9 @@
       listEl.innerHTML = displayList.map(it => `
         <div class="card ${it.checked ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
           <div class="card-body" onclick="openModalByRow(${it.rowNum})">
-            <div class="card-meta"><span class="badge-date">${formatPeriod(it)}</span></div>
+            <div class="card-meta">
+              <span class="badge badge-date">${formatPeriod(it)}</span>
+            </div>
             <div class="card-title">${it.task || '(담당사역 미지정)'}</div>
             ${it.detail ? `<div class="card-detail">${it.detail}</div>` : ''}
             <div class="card-owner">담당: ${it.owner || '미지정'}</div>
@@ -464,25 +546,52 @@
     }
 
     function onToggle(rowNum, checked) {
-      callGasApi({ action: 'toggleComplete', rowNum: rowNum, isChecked: checked, userEmail: activeEmail }, init);
+      const target = appData.items.find(it => it.rowNum === rowNum);
+      if (target) {
+        target.checked = checked;
+        target.status = checked ? '완료' : '진행중';
+        render();
+      }
+      pendingRequests++;
+      callApi({ action: 'toggleComplete', rowNum: rowNum, isChecked: checked, userEmail: activeEmail })
+        .then(onMutationSuccess)
+        .catch(onMutationError);
     }
 
     function openModalByRow(rowNum) {
-      openModal(appData.items.find(it => it.rowNum === rowNum) || null);
+      const item = appData.items.find(it => it.rowNum === rowNum) || null;
+      openModal(item);
     }
 
     function openModal(item) {
       document.getElementById('modalTitle').textContent = item ? '사역 일정 상세 / 수정' : '새 사역 일정';
       document.getElementById('editRowNum').value = item ? item.rowNum : '';
       document.getElementById('editDoneDate').value = item ? (item.doneDate || '') : '';
+      document.getElementById('deleteBtn').style.display = item ? 'block' : 'none';
+
       const selectedTasks = item && item.task ? item.task.split(',').map(s => s.trim()) : [];
-      document.querySelectorAll('input[name="fTaskChk"]').forEach(chk => chk.checked = selectedTasks.includes(chk.value));
+      document.querySelectorAll('input[name="fTaskChk"]').forEach(chk => {
+        chk.checked = selectedTasks.includes(chk.value);
+      });
+
       document.getElementById('fDetail').value = item ? item.detail : '';
       document.getElementById('fDue').value = item ? item.dueDate : (selectedDate || '');
       document.getElementById('fEnd').value = item ? (item.endDate || '') : '';
-      document.getElementById('fOwner').value = item ? item.owner : '';
+
+      const ownerSel = document.getElementById('fOwner');
+      const curOwner = item ? (item.owner || '') : '';
+      const hasOption = Array.from(ownerSel.options).some(opt => opt.value === curOwner);
+      if (curOwner && !hasOption) {
+        const extraOpt = document.createElement('option');
+        extraOpt.value = curOwner;
+        extraOpt.textContent = curOwner;
+        ownerSel.appendChild(extraOpt);
+      }
+      ownerSel.value = curOwner;
+
       document.getElementById('fNote').value = item ? item.note : '';
       document.getElementById('fChecked').checked = item ? Boolean(item.checked) : false;
+
       setSelectedColor(item ? item.color : '#2563eb');
       document.getElementById('modal').classList.add('open');
     }
@@ -491,10 +600,13 @@
 
     function submitForm() {
       const checkedTasks = Array.from(document.querySelectorAll('input[name="fTaskChk"]:checked')).map(cb => cb.value);
+      const rowNumVal = Number(document.getElementById('editRowNum').value) || null;
+
       const payload = {
-        rowNum: Number(document.getElementById('editRowNum').value) || null,
+        rowNum: rowNumVal,
         doneDate: document.getElementById('editDoneDate').value,
-        team: '', task: checkedTasks.join(', '),
+        team: '',
+        task: checkedTasks.join(', '),
         detail: document.getElementById('fDetail').value,
         dueDate: document.getElementById('fDue').value,
         endDate: document.getElementById('fEnd').value,
@@ -503,29 +615,69 @@
         note: document.getElementById('fNote').value,
         checked: document.getElementById('fChecked').checked
       };
+
+      if (rowNumVal) {
+        const idx = appData.items.findIndex(it => it.rowNum === rowNumVal);
+        if (idx >= 0) {
+          appData.items[idx] = { ...appData.items[idx], ...payload, status: payload.checked ? '완료' : '진행중' };
+        }
+      } else {
+        appData.items.push({ ...payload, rowNum: -Date.now(), status: payload.checked ? '완료' : '진행중' });
+      }
       closeModal();
-      callGasApi({ action: 'saveSchedule', payload: payload, userEmail: activeEmail }, init);
+      render();
+
+      pendingRequests++;
+      callApi({ action: 'saveSchedule', payload: payload, userEmail: activeEmail })
+        .then(onMutationSuccess)
+        .catch(onMutationError);
+    }
+
+    function deleteCurrentSchedule() {
+      const rowNumVal = Number(document.getElementById('editRowNum').value);
+      if (!rowNumVal) return;
+      if (!confirm('이 일정을 정말 삭제하시겠습니까?')) return;
+
+      appData.items = appData.items.filter(it => it.rowNum !== rowNumVal);
+      closeModal();
+      render();
+
+      pendingRequests++;
+      callApi({ action: 'deleteSchedule', rowNum: rowNumVal, userEmail: activeEmail })
+        .then(onMutationSuccess)
+        .catch(onMutationError);
     }
 
     function refreshData(isAuto) {
       if (!activeEmail) return;
-      if (isAuto && document.getElementById('modal').classList.contains('open')) return;
+      if (isAuto && (pendingRequests > 0 || document.getElementById('modal').classList.contains('open'))) return;
       if (!isAuto) {
         const rBtn = document.getElementById('refreshBtn');
         if (rBtn) { rBtn.textContent = '불러오는 중...'; rBtn.disabled = true; }
       }
-      callGasApi({ action: 'getInitialData', userEmail: activeEmail }, init);
+      callApi({ action: 'getInitialData', userEmail: activeEmail })
+        .then(init)
+        .catch(() => {
+          const rBtn = document.getElementById('refreshBtn');
+          if (rBtn) { rBtn.textContent = '🔄 새로고침'; rBtn.disabled = false; }
+        });
     }
 
+    // 10초 간격 실시간 자동 동기화
     setInterval(function() {
       if (!document.hidden && activeEmail &&
+          pendingRequests === 0 &&
           document.getElementById('mainApp').style.display === 'block' &&
           !document.getElementById('modal').classList.contains('open')) {
-        callGasApi({ action: 'checkLastModified', clientTimestamp: lastKnownTimestamp }, function(res) {
-          if (res && res.changed) refreshData(true);
-        });
+        callApi({ action: 'checkLastModified', clientTimestamp: lastKnownTimestamp })
+          .then(function(res) {
+            if (res && res.changed) {
+              refreshData(true);
+            }
+          })
+          .catch(() => {});
       }
-    }, 5000);
+    }, 10000);
   </script>
 </body>
 </html>
