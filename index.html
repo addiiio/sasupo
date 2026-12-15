@@ -5,32 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>사역지원부 일정</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: #f4f6f9; color: #1e293b; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+    body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+    button, .cal-cell, .card-body, .complete-box, .color-opt, .task-checkbox-item, .user-badge, .refresh-btn, .fab, .toggle-all-btn, .multi-select-btn, .qc-date-pill, .qc-status-btn {
+      touch-action: manipulation; cursor: pointer; -webkit-user-select: none; user-select: none;
     }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: #f4f6f9;
-      color: #1e293b;
-      touch-action: manipulation;
-      -webkit-text-size-adjust: 100%;
-    }
-    body {
-      padding-bottom: calc(90px + env(safe-area-inset-bottom));
-    }
-
-    button, .cal-cell, .card-body, .complete-box, .color-opt,
-    .task-checkbox-item, .user-badge, .refresh-btn,
-    .fab, .toggle-all-btn, .multi-select-btn, .qc-date-pill, .qc-status-btn {
-      touch-action: manipulation;
-      cursor: pointer;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
     header { background: #1e3a8a; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 10; }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .header-top h1 { margin: 0; font-size: 17px; white-space: nowrap; }
@@ -41,33 +21,12 @@
 
     .filters { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e2e8f0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     select, input[type="date"], input[type="text"], input[type="email"], textarea {
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 16px;
-      background: #fff;
-      color: #1e293b;
-      min-height: 42px;
+      padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; background: #fff; color: #1e293b; min-height: 42px;
     }
-    .filters select {
-      flex: 1;
-      min-width: 110px;
-      font-size: 14px;
-      padding: 8px 10px;
-      min-height: 38px;
-    }
+    .filters select { flex: 1; min-width: 110px; font-size: 14px; padding: 8px 10px; min-height: 38px; }
 
-    .spinner {
-      width: 44px; height: 44px;
-      border: 4px solid #cbd5e1;
-      border-top: 4px solid #1e3a8a;
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+    .spinner { width: 44px; height: 44px; border: 4px solid #cbd5e1; border-top: 4px solid #1e3a8a; border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
     /* 달력 */
     .cal-wrap { background: #fff; margin: 10px 12px; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
@@ -80,11 +39,7 @@
     .cal-weekdays div:first-child { color: #ef4444; }
     .cal-weekdays div:last-child { color: #2563eb; }
     .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-cell {
-      min-height: 48px; border-radius: 8px; padding: 5px 2px;
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-      border: 1.5px solid transparent; transition: background 0.12s;
-    }
+    .cal-cell { min-height: 48px; border-radius: 8px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 1.5px solid transparent; transition: background 0.12s; }
     .cal-cell:active { background: #e2e8f0; }
     .cal-cell .cal-num, .cal-cell .cal-dots { pointer-events: none; }
     .cal-cell.today .cal-num { background: #dbeafe; color: #1e40af; font-weight: 700; }
@@ -92,22 +47,10 @@
     .cal-cell.selected .cal-num { background: #1e3a8a; color: #fff; font-weight: 700; }
     .cal-num { width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 12px; border-radius: 50%; margin-bottom: 3px; }
     .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; }
-    .dot {
-      width: 9px; height: 9px; border-radius: 50%; background: #2563eb;
-      display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .dot.done {
-      width: 13px; height: 13px;
-      color: #fff; font-size: 9px; font-weight: 900; line-height: 1;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #2563eb; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .dot.done { width: 13px; height: 13px; color: #fff; font-size: 9px; font-weight: 900; line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
     .dot.done::after { content: '✓'; }
-    .dot.issue {
-      width: 13px; height: 13px;
-      color: #fff; font-size: 9px; font-weight: 900; line-height: 1;
-      border: 1.5px solid #dc2626;
-    }
+    .dot.issue { width: 13px; height: 13px; color: #fff; font-size: 9px; font-weight: 900; line-height: 1; border: 1.5px solid #dc2626; }
     .dot.issue::after { content: '!'; }
     .dot-more { font-size: 9px; color: #64748b; line-height: 12px; font-weight: 700; }
 
@@ -125,91 +68,49 @@
     .card-body:active { opacity: 0.7; }
     .card-meta { display: flex; gap: 6px; font-size: 11px; margin-bottom: 4px; flex-wrap: wrap; align-items: center; }
     .badge { padding: 2px 7px; border-radius: 6px; font-weight: 600; background: #dbeafe; color: #1e40af; }
+    .badge-type { background: #e0e7ff; color: #3730a3; }
     .badge-date { background: #f1f5f9; color: #475569; }
     .badge-saving { background: #fef3c7; color: #b45309; }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; word-break: keep-all; }
     .card-detail { font-size: 13px; color: #475569; margin-bottom: 6px; word-break: break-word; }
-    .card-owner { font-size: 12px; color: #64748b; }
 
     /* 담당자별 상태 미니 배지 */
     .owner-status-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .owner-pill {
-      font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 3px;
-    }
-    .st-진행중 { background: #dbeafe; color: #1d4ed8; }
+    .owner-pill { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 3px; }
+    .st-진행중 { background: #e0f2fe; color: #0369a1; }
+    .st-참석 { background: #dbeafe; color: #1d4ed8; }
     .st-완료 { background: #dcfce7; color: #15803d; }
+    .st-재택 { background: #f3e8ff; color: #7e22ce; }
     .st-불참 { background: #ffedd5; color: #c2410c; }
     .st-미이행 { background: #fee2e2; color: #b91c1c; }
     .st-보류 { background: #f1f5f9; color: #475569; }
 
     /* 카드 우측 상태 체크 박스 */
-    .complete-box {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; padding: 6px 4px 6px 10px; border-left: 1px solid #f1f5f9;
-      min-width: 76px; flex-shrink: 0;
-    }
+    .complete-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px 6px 10px; border-left: 1px solid #f1f5f9; min-width: 76px; flex-shrink: 0; }
     .complete-box:active { background: #f8fafc; border-radius: 8px; }
-    .status-chip {
-      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
-      text-align: center; width: 100%;
-    }
+    .status-chip { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; text-align: center; width: 100%; }
     .status-sub { font-size: 10px; color: #64748b; font-weight: 600; }
 
-    .fab {
-      position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
-      width: 56px; height: 56px; border-radius: 50%;
-      background: #1e3a8a; color: #fff; border: none; font-size: 28px;
-      box-shadow: 0 4px 12px rgba(30,58,138,0.35); z-index: 15;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .fab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; background: #1e3a8a; color: #fff; border: none; font-size: 28px; box-shadow: 0 4px 12px rgba(30,58,138,0.35); z-index: 15; display: flex; align-items: center; justify-content: center; }
     .fab:active { transform: scale(0.95); }
 
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      z-index: 20; align-items: flex-end; justify-content: center;
-      overscroll-behavior: contain;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 20; align-items: flex-end; justify-content: center; overscroll-behavior: contain; }
     .modal.open { display: flex; }
-    .modal-box {
-      background: #fff; width: 100%; max-width: 500px;
-      border-radius: 16px 16px 0 0;
-      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
-      max-height: 90vh; overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-    }
+    .modal-box { background: #fff; width: 100%; max-width: 500px; border-radius: 16px 16px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
     .form-group { margin-bottom: 14px; }
     .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; min-width: 0; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #475569; }
     .form-group input[type="text"], .form-group input[type="date"], .form-group textarea, .form-group select { width: 100%; }
 
-    .task-checkbox-group {
-      display: flex; flex-direction: column; gap: 4px;
-      max-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
-    }
-    .task-checkbox-item {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 14px; font-weight: 500;
-      padding: 8px; min-height: 42px; border-radius: 6px;
-    }
+    .task-checkbox-item { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; padding: 8px; min-height: 42px; border-radius: 6px; }
     .task-checkbox-item:active { background: #e2e8f0; }
     .task-checkbox-item input { width: 20px; height: 20px; accent-color: #1e3a8a; margin: 0; flex-shrink: 0; }
 
     .multi-select { position: relative; }
-    .multi-select-btn {
-      width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 8px;
-      background: #fff; font-size: 15px; color: #1e293b; text-align: left;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .multi-select-menu {
-      display: none; flex-direction: column; gap: 4px;
-      max-height: 170px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 6px; margin-top: 6px;
-      border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
-    }
+    .multi-select-btn { width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 15px; color: #1e293b; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+    .multi-select-menu { display: none; flex-direction: column; gap: 4px; max-height: 170px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
     .multi-select-menu.open { display: flex; }
 
     .color-picker { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
@@ -217,48 +118,27 @@
     .color-opt.selected { border-color: #1e293b; transform: scale(1.12); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
 
     /* 요일/담당자별 세부 체크 UI */
-    .detail-check-box {
-      border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
-      padding: 10px; max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    }
-    .dc-day-block {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
-      padding: 8px 10px; margin-bottom: 8px;
-    }
+    .detail-check-box { border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; padding: 10px; max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .dc-day-block { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
     .dc-day-block:last-child { margin-bottom: 0; }
     .dc-day-title { font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .dc-owner-row {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; padding: 4px 0; border-top: 1px dashed #f1f5f9;
-    }
+    .dc-owner-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px dashed #f1f5f9; }
     .dc-owner-row:first-of-type { border-top: none; }
     .dc-owner-name { font-size: 13px; font-weight: 600; color: #334155; }
-    .dc-select {
-      padding: 4px 8px !important; min-height: 32px !important; font-size: 13px !important;
-      width: auto !important; border-radius: 6px !important; font-weight: 600;
-    }
+    .dc-select { padding: 4px 8px !important; min-height: 32px !important; font-size: 13px !important; width: auto !important; border-radius: 6px !important; font-weight: 600; }
 
     /* 빠른 체크 모달 */
     .qc-dates { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
-    .qc-date-pill {
-      flex-shrink: 0; padding: 7px 12px; border-radius: 16px; font-size: 12px; font-weight: 700;
-      background: #f1f5f9; color: #475569; border: 1.5px solid transparent;
-    }
+    .qc-date-pill { flex-shrink: 0; padding: 7px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: #475569; border: 1.5px solid transparent; }
     .qc-date-pill.active { background: #eff6ff; color: #1e3a8a; border-color: #1e3a8a; }
-    .qc-owner-card {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 10px;
-    }
+    .qc-owner-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
     .qc-owner-name { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
     .qc-btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .qc-status-btn {
-      padding: 9px 4px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-      background: #fff; font-size: 12px; font-weight: 700; color: #475569; text-align: center;
-    }
-    .qc-status-btn.active.st-진행중 { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
+    .qc-status-btn { padding: 9px 4px; border-radius: 8px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 700; color: #475569; text-align: center; }
+    .qc-status-btn.active.st-참석 { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
     .qc-status-btn.active.st-완료 { background: #dcfce7; color: #15803d; border-color: #22c55e; }
+    .qc-status-btn.active.st-재택 { background: #f3e8ff; color: #7e22ce; border-color: #a855f7; }
     .qc-status-btn.active.st-불참 { background: #ffedd5; color: #c2410c; border-color: #f97316; }
-    .qc-status-btn.active.st-미이행 { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
 
     .btn-row { display: flex; gap: 8px; margin-top: 14px; }
     .btn { flex: 1; padding: 12px; min-height: 46px; border-radius: 8px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
@@ -277,24 +157,15 @@
     .auth-btn-sub { width: 100%; padding: 11px; min-height: 44px; border: none; border-radius: 8px; background: #e2e8f0; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; touch-action: manipulation; }
     .email-tag { display: inline-block; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; color: #1e3a8a; font-weight: 600; margin-top: 6px; word-break: break-all; }
 
-    #toastMsg {
-      display: none; position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
-      transform: translateX(-50%); background: rgba(30, 41, 59, 0.92); color: #fff;
-      padding: 10px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
-      z-index: 60; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
+    #toastMsg { display: none; position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(30, 41, 59, 0.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 60; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
   </style>
 </head>
 <body>
   <!-- 초기 접속 안내 화면 -->
   <div id="loadingScreen" style="position:fixed; inset:0; background:#f4f6f9; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; transition:opacity 0.25s ease;">
     <div class="spinner"></div>
-    <div class="loading-text" id="loadingText" style="font-size:16px; font-weight:700; color:#1e3a8a; margin-top:14px;">
-      사역지원부 일정 앱에 접속 중입니다...
-    </div>
-    <div style="font-size:13px; color:#64748b; margin-top:6px;">
-      잠시만 기다려 주세요.
-    </div>
+    <div class="loading-text" id="loadingText" style="font-size:16px; font-weight:700; color:#1e3a8a; margin-top:14px;">사역지원부 일정 앱에 접속 중입니다...</div>
+    <div style="font-size:13px; color:#64748b; margin-top:6px;">잠시만 기다려 주세요.</div>
   </div>
 
   <!-- 1회 이메일 로그인 화면 -->
@@ -341,22 +212,18 @@
         <option value="">전체 상태</option>
         <option value="todo">진행중/미완료</option>
         <option value="done">완료만</option>
-        <option value="issue">불참/미이행</option>
+        <option value="issue">불참 포함</option>
       </select>
     </div>
 
     <div class="cal-wrap" id="calView"></div>
 
     <div class="section-bar">
-      <div>
-        <span class="section-title" id="sectionTitle">오늘 일정</span>
-        <span class="section-count" id="sectionCount"></span>
-      </div>
+      <div><span class="section-title" id="sectionTitle">오늘 일정</span><span class="section-count" id="sectionCount"></span></div>
       <button type="button" class="toggle-all-btn" id="toggleAllBtn" onclick="toggleShowAll()">전체 일정 보기</button>
     </div>
 
     <div id="listView" class="list">불러오는 중...</div>
-
     <button type="button" class="fab" onclick="onFabClick()">+</button>
   </div>
 
@@ -386,45 +253,64 @@
       <input type="hidden" id="editTempId">
       <input type="hidden" id="editDoneDate">
 
+      <!-- 1. 현재사역 / 담당사역 구분 및 드롭다운 -->
       <div class="form-group">
-        <label>담당사역 (중복 선택 가능)</label>
-        <div class="task-checkbox-group" id="fTaskGroup"></div>
+        <label>사역 구분 및 선택 (중복 선택 가능)</label>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <button type="button" id="btnTypeCurrent" class="toggle-all-btn active" style="flex:1;" onclick="switchTaskType('현재사역')">현재사역</button>
+          <button type="button" id="btnTypeAssigned" class="toggle-all-btn" style="flex:1;" onclick="switchTaskType('담당사역')">담당사역</button>
+        </div>
+        <div class="multi-select" id="taskMultiSelect">
+          <button type="button" class="multi-select-btn" id="taskSelectBtn" onclick="toggleTaskDropdown()">
+            <span id="taskSelectText">현재사역 선택</span><span>▾</span>
+          </button>
+          <div class="multi-select-menu" id="fTaskGroup"></div>
+        </div>
       </div>
 
-      <div class="form-group"><label>상세사역</label><input type="text" id="fDetail" placeholder="상세 내용 입력"></div>
+      <!-- 2. 상세사역 -->
+      <div class="form-group">
+        <label>상세사역</label>
+        <input type="text" id="fDetail" placeholder="상세 내용 입력">
+      </div>
+
+      <!-- 3. 전체 상태 -->
+      <div class="form-group">
+        <label>전체 상태</label>
+        <select id="fStatus" onchange="renderDetailCheckEditor()">
+          <option value="진행중">진행중</option>
+          <option value="참석">참석</option>
+          <option value="완료">완료</option>
+          <option value="재택">재택</option>
+          <option value="불참">불참</option>
+          <option value="보류">보류</option>
+        </select>
+      </div>
+
+      <!-- 4. 예정일 / 종료일 -->
       <div class="form-row">
         <div class="form-group"><label>예정일 (시작)</label><input type="date" id="fDue" onchange="renderDetailCheckEditor()"></div>
         <div class="form-group"><label>종료일 (기간 설정 시)</label><input type="date" id="fEnd" onchange="renderDetailCheckEditor()"></div>
       </div>
 
+      <!-- 5. 담당자 다중 선택 -->
       <div class="form-group">
         <label>담당자 (중복 선택 가능)</label>
         <div class="multi-select" id="ownerMultiSelect">
           <button type="button" class="multi-select-btn" id="ownerSelectBtn" onclick="toggleOwnerDropdown()">
-            <span id="ownerSelectText">담당자 선택</span>
-            <span>▾</span>
+            <span id="ownerSelectText">담당자 선택</span><span>▾</span>
           </button>
           <div class="multi-select-menu" id="fOwnerGroup"></div>
         </div>
       </div>
 
-      <div class="form-group">
-        <label>전체 상태</label>
-        <select id="fStatus">
-          <option value="진행중">진행중</option>
-          <option value="완료">완료</option>
-          <option value="불참">불참</option>
-          <option value="미이행">미이행</option>
-          <option value="보류">보류</option>
-        </select>
-      </div>
-
-      <!-- 요일/날짜별 · 담당자별 세부 체크 -->
+      <!-- 6. 요일/날짜별 · 담당자별 세부 체크 (참석, 불참, 완료, 재택) -->
       <div class="form-group">
         <label>날짜(요일)별 · 담당자별 상태 체크</label>
         <div class="detail-check-box" id="detailCheckEditor"></div>
       </div>
 
+      <!-- 7. 달력 색상 -->
       <div class="form-group">
         <label>달력 표시 색상</label>
         <div class="color-picker" id="colorPicker">
@@ -437,7 +323,11 @@
         </div>
       </div>
 
-      <div class="form-group"><label>비고</label><textarea id="fNote" rows="2"></textarea></div>
+      <!-- 8. 비고 -->
+      <div class="form-group">
+        <label>비고</label>
+        <textarea id="fNote" rows="2"></textarea>
+      </div>
 
       <div class="btn-row">
         <button type="button" class="btn btn-danger" id="deleteBtn" onclick="deleteCurrentSchedule()" style="display:none;">삭제</button>
@@ -450,13 +340,13 @@
   <script>
     // ★ 아래 따옴표 안에 본인의 Apps Script 웹앱 배포 URL(.../exec)을 넣어주세요!
     const API_URL = 'https://script.google.com/macros/s/AKfycbxDcnMe6wrhWTWyFXDkMk9b08vYdpB8STKgMK9QzzGHD5UDz3v9WLHFG66gA4Y6rdY2vA/exec';
-
     const STORAGE_KEY = 'ministry_user_email_v2';
     const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
-    const STATUS_OPTIONS = ['진행중', '완료', '불참', '미이행'];
+    const STATUS_OPTIONS = ['참석', '불참', '완료', '재택'];
 
     let activeEmail = '';
-    let appData = { userEmail: '', members: [], tasks: [], items: [] };
+    let appData = { userEmail: '', members: [], tasks: [], currentTasks: [], items: [] };
+    let currentTaskType = '현재사역';
     let lastKnownTimestamp = '0';
     let selectedColor = '#2563eb';
     let pendingRequests = 0;
@@ -466,7 +356,6 @@
     let pendingOpenTempId = null;
     let toastTimer = null;
 
-    // 편집 중인 checkMap & 빠른 체크 상태
     let editingCheckMap = {};
     let qcTargetItem = null;
     let qcDraftMap = {};
@@ -541,10 +430,7 @@
       const el = document.getElementById('loadingScreen');
       const txt = document.getElementById('loadingText');
       if (txt && msg) txt.textContent = msg;
-      if (el) {
-        el.style.display = 'flex';
-        el.style.opacity = '1';
-      }
+      if (el) { el.style.display = 'flex'; el.style.opacity = '1'; }
     }
 
     function hideLoading() {
@@ -598,9 +484,7 @@
     function loadWithEmail(email, withLoader) {
       activeEmail = email;
       if (withLoader) showLoading('사역지원부 일정을 불러오는 중...');
-      callApi('getInitialData')
-        .then(init)
-        .catch(onLoadError);
+      callApi('getInitialData').then(init).catch(onLoadError);
     }
 
     function onLoadError(err) {
@@ -659,7 +543,7 @@
       ownerSel.innerHTML = '<option value="">전체 담당자</option>' + data.members.map(m => `<option>${m}</option>`).join('');
       ownerSel.value = prevOwner;
 
-      renderTaskCheckboxes(data.tasks);
+      switchTaskType(currentTaskType, false);
       renderOwnerCheckboxes(data.members);
       render();
     }
@@ -688,13 +572,11 @@
           target.rowNum = res.rowNum;
           target.tempId = res.tempId;
           if (res.doneDate !== undefined) target.doneDate = res.doneDate;
-
           const currentEditRow = document.getElementById('editRowNum').value;
           const currentEditTemp = document.getElementById('editTempId').value;
           if (String(currentEditRow) === String(res.tempId) || String(currentEditTemp) === String(res.tempId)) {
             document.getElementById('editRowNum').value = res.rowNum;
           }
-
           if (pendingOpenTempId && String(pendingOpenTempId) === String(res.tempId)) {
             pendingOpenTempId = null;
             hideToast();
@@ -715,18 +597,49 @@
       refreshData(true);
     }
 
-    function renderTaskCheckboxes(tasks) {
+    // 현재사역 / 담당사역 전환 및 드롭다운
+    function switchTaskType(type, openDropdown = true, preselectedList = null) {
+      currentTaskType = type === '담당사역' ? '담당사역' : '현재사역';
+      document.getElementById('btnTypeCurrent').classList.toggle('active', currentTaskType === '현재사역');
+      document.getElementById('btnTypeAssigned').classList.toggle('active', currentTaskType === '담당사역');
+
+      const list = currentTaskType === '현재사역' ? (appData.currentTasks || []) : (appData.tasks || []);
+      const selected = preselectedList !== null
+        ? preselectedList
+        : Array.from(document.querySelectorAll('input[name="fTaskChk"]:checked')).map(c => c.value);
+
+      renderTaskCheckboxes(list, selected);
+      if (openDropdown) {
+        document.getElementById('fTaskGroup').classList.add('open');
+      }
+    }
+
+    function toggleTaskDropdown() {
+      document.getElementById('fTaskGroup').classList.toggle('open');
+    }
+
+    function renderTaskCheckboxes(tasks, selectedList = []) {
       const container = document.getElementById('fTaskGroup');
-      if (!tasks || tasks.length === 0) {
-        container.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:6px;">등록된 사역 목록이 없습니다.</div>';
+      const allTasks = Array.from(new Set([...(tasks || []), ...(selectedList || [])])).filter(Boolean);
+      if (allTasks.length === 0) {
+        container.innerHTML = `<div style="font-size:12px;color:#94a3b8;padding:6px;">등록된 ${currentTaskType} 목록이 없습니다. (백데이터 시트 확인)</div>`;
+        updateTaskSelectText();
         return;
       }
-      container.innerHTML = tasks.map(t => `
+      container.innerHTML = allTasks.map(t => `
         <label class="task-checkbox-item">
-          <input type="checkbox" name="fTaskChk" value="${t}">
+          <input type="checkbox" name="fTaskChk" value="${t}" ${selectedList.includes(t) ? 'checked' : ''} onchange="updateTaskSelectText()">
           <span>${t}</span>
         </label>
       `).join('');
+      updateTaskSelectText();
+    }
+
+    function updateTaskSelectText() {
+      const checked = Array.from(document.querySelectorAll('input[name="fTaskChk"]:checked')).map(cb => cb.value);
+      const textEl = document.getElementById('taskSelectText');
+      textEl.textContent = checked.length > 0 ? checked.join(', ') : `${currentTaskType} 선택`;
+      textEl.style.color = checked.length > 0 ? '#1e293b' : '#64748b';
     }
 
     function renderOwnerCheckboxes(members, extraOwners = []) {
@@ -774,7 +687,6 @@
       const owners = getOwnerList(it.owner);
       const dayMap = (it.checkMap && it.checkMap[ds]) || {};
       const defaultSt = it.status || (it.checked ? '완료' : '진행중');
-
       const ownerStates = owners.map(o => ({
         owner: o,
         status: dayMap[o] || defaultSt
@@ -794,10 +706,9 @@
         label = ownerStates.length > 1 ? `${issueItem.status} 포함` : issueItem.status;
         cssClass = 'st-' + issueItem.status;
       } else if (doneCount > 0) {
-        label = `부분완료 ${doneCount}/${ownerStates.length}`;
+        label = `부분완료 (${doneCount}/${ownerStates.length})`;
         cssClass = 'st-진행중';
       }
-
       return { ownerStates, allDone, hasIssue, label, cssClass };
     }
 
@@ -831,28 +742,10 @@
       return '날짜 미정';
     }
 
-    function selectDate(ds) {
-      selectedDate = ds;
-      showAllMode = false;
-      render();
-    }
-
-    function toggleShowAll() {
-      showAllMode = !showAllMode;
-      render();
-    }
-
-    function goToday() {
-      curDate = new Date();
-      selectedDate = getTodayStr();
-      showAllMode = false;
-      render();
-    }
-
-    function moveMonth(delta) {
-      curDate.setMonth(curDate.getMonth() + delta);
-      render();
-    }
+    function selectDate(ds) { selectedDate = ds; showAllMode = false; render(); }
+    function toggleShowAll() { showAllMode = !showAllMode; render(); }
+    function goToday() { curDate = new Date(); selectedDate = getTodayStr(); showAllMode = false; render(); }
+    function moveMonth(delta) { curDate.setMonth(curDate.getMonth() + delta); render(); }
 
     function render() {
       const filteredList = getFiltered();
@@ -875,9 +768,7 @@
             <button type="button" onclick="moveMonth(1)">▶</button>
           </div>
         </div>
-        <div class="cal-weekdays">
-          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-        </div>
+        <div class="cal-weekdays"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
         <div class="cal-days">
       `;
 
@@ -888,8 +779,8 @@
         const dayItems = list.filter(it => isItemOnDate(it, ds));
         const isToday = ds === todayStr;
         const isSelected = !showAllMode && ds === selectedDate;
-
         const maxDots = 4;
+
         const dotsHtml = dayItems.slice(0, maxDots).map(it => {
           const sum = getDateSummary(it, ds);
           const cls = sum.allDone ? 'done' : (sum.hasIssue ? 'issue' : '');
@@ -943,7 +834,6 @@
         const isSaving = Number(it.rowNum) < 0;
         const targetDate = showAllMode ? (it.dueDate || selectedDate) : selectedDate;
         const sum = getDateSummary(it, targetDate);
-
         const ownerPillsHtml = sum.ownerStates.length > 0
           ? `<div class="owner-status-list">${sum.ownerStates.map(os =>
               `<span class="owner-pill st-${os.status}">${os.owner}: ${os.status}</span>`
@@ -951,22 +841,23 @@
           : '';
 
         return `
-        <div class="card ${sum.allDone ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
-          <div class="card-body" onclick="openModalByRow('${it.rowNum}')">
-            <div class="card-meta">
-              <span class="badge badge-date">${formatPeriod(it)}</span>
-              ${isSaving ? '<span class="badge badge-saving">저장 중...</span>' : ''}
+          <div class="card ${sum.allDone ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
+            <div class="card-body" onclick="openModalByRow('${it.rowNum}')">
+              <div class="card-meta">
+                ${it.team ? `<span class="badge badge-type">${it.team}</span>` : ''}
+                <span class="badge badge-date">${formatPeriod(it)}</span>
+                ${isSaving ? '<span class="badge badge-saving">저장 중...</span>' : ''}
+              </div>
+              <div class="card-title">${it.task || '(사역 미지정)'}</div>
+              ${it.detail ? `<div class="card-detail">${it.detail}</div>` : ''}
+              ${ownerPillsHtml}
             </div>
-            <div class="card-title">${it.task || '(담당사역 미지정)'}</div>
-            ${it.detail ? `<div class="card-detail">${it.detail}</div>` : ''}
-            ${ownerPillsHtml}
+            <div class="complete-box" onclick="event.stopPropagation(); openQuickCheck('${it.rowNum}', '${targetDate}')">
+              <div class="status-chip ${sum.cssClass}">${sum.label}</div>
+              <span class="status-sub">눌러서 체크</span>
+            </div>
           </div>
-          <div class="complete-box" onclick="event.stopPropagation(); openQuickCheck('${it.rowNum}', '${targetDate}')">
-            <div class="status-chip ${sum.cssClass}">${sum.label}</div>
-            <span class="status-sub">눌러서 체크</span>
-          </div>
-        </div>
-      `;
+        `;
       }).join('');
     }
 
@@ -989,7 +880,6 @@
       qcDraftMap = JSON.parse(JSON.stringify(item.checkMap || {}));
       const dates = getDatesInRange(item.dueDate, item.endDate);
       qcSelectedDate = dates.includes(dateStr) ? dateStr : (dates[0] || getTodayStr());
-
       document.getElementById('qcTitle').textContent = (item.task || '사역') + ' 상태 체크';
       renderQuickCheckModal();
       document.body.style.overflow = 'hidden';
@@ -1006,14 +896,11 @@
       if (!qcTargetItem) return;
       const dates = getDatesInRange(qcTargetItem.dueDate, qcTargetItem.endDate);
       const dateTabsEl = document.getElementById('qcDateTabs');
-
       if (dates.length > 0) {
         dateTabsEl.style.display = 'flex';
-        dateTabsEl.innerHTML = dates.map(ds => `
-          <button type="button" class="qc-date-pill ${ds === qcSelectedDate ? 'active' : ''}" onclick="selectQcDate('${ds}')">
-            ${formatDateWithDay(ds)}
-          </button>
-        `).join('');
+        dateTabsEl.innerHTML = dates.map(ds =>
+          `<button type="button" class="qc-date-pill ${ds === qcSelectedDate ? 'active' : ''}" onclick="selectQcDate('${ds}')">${formatDateWithDay(ds)}</button>`
+        ).join('');
       } else {
         dateTabsEl.style.display = 'none';
       }
@@ -1031,9 +918,7 @@
               ${STATUS_OPTIONS.map(st => `
                 <button type="button"
                   class="qc-status-btn ${currentSt === st ? 'active st-' + st : ''}"
-                  onclick="setQcStatus('${owner.replace(/'/g, "\\'")}', '${st}')">
-                  ${st}
-                </button>
+                  onclick="setQcStatus('${owner.replace(/'/g, "\\'")}', '${st}')">${st}</button>
               `).join('')}
             </div>
           </div>
@@ -1041,10 +926,7 @@
       }).join('');
     }
 
-    function selectQcDate(ds) {
-      qcSelectedDate = ds;
-      renderQuickCheckModal();
-    }
+    function selectQcDate(ds) { qcSelectedDate = ds; renderQuickCheckModal(); }
 
     function setQcStatus(owner, status) {
       if (!qcDraftMap[qcSelectedDate]) qcDraftMap[qcSelectedDate] = {};
@@ -1100,16 +982,13 @@
 
       closeQuickCheck();
       render();
-
       pendingRequests++;
       callApi('updateDetailCheck', {
         rowNum: targetRow,
         checkMap: qcDraftMap,
         overallStatus: overall,
         logDetail: logDetail
-      })
-        .then(onMutationSuccess)
-        .catch(onMutationError);
+      }).then(onMutationSuccess).catch(onMutationError);
     }
 
     // =========================================================================
@@ -1127,10 +1006,7 @@
         String(it.rowNum) === strId ||
         (it.tempId && String(it.tempId) === strId)
       );
-      if (!item) {
-        refreshData(false);
-        return;
-      }
+      if (!item) { refreshData(false); return; }
       if (Number(item.rowNum) < 0) {
         pendingOpenTempId = strId;
         showToast('시트에 저장 중입니다. 완료 후 바로 열립니다...', 0);
@@ -1156,12 +1032,13 @@
       document.getElementById('deleteBtn').style.display = (item && item.rowNum && Number(item.rowNum) >= 6) ? 'block' : 'none';
       resetDeleteBtn();
 
-      const selectedTasks = item && item.task ? item.task.split(',').map(s => s.trim()) : [];
-      document.querySelectorAll('input[name="fTaskChk"]').forEach(chk => {
-        chk.checked = selectedTasks.includes(chk.value);
-      });
+      const selectedTasks = item && item.task ? item.task.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const initType = (item && item.team === '담당사역') ? '담당사역' : '현재사역';
+      switchTaskType(initType, false, selectedTasks);
+      document.getElementById('fTaskGroup').classList.remove('open');
 
       document.getElementById('fDetail').value = item ? item.detail : '';
+      document.getElementById('fStatus').value = item ? (item.status || (item.checked ? '완료' : '진행중')) : '진행중';
       document.getElementById('fDue').value = item ? item.dueDate : (selectedDate || '');
       document.getElementById('fEnd').value = item ? (item.endDate || '') : '';
 
@@ -1173,7 +1050,6 @@
       document.getElementById('fOwnerGroup').classList.remove('open');
       updateOwnerSelectText();
 
-      document.getElementById('fStatus').value = item ? (item.status || (item.checked ? '완료' : '진행중')) : '진행중';
       editingCheckMap = item && item.checkMap ? JSON.parse(JSON.stringify(item.checkMap)) : {};
       renderDetailCheckEditor();
 
@@ -1201,16 +1077,15 @@
         const dayMap = editingCheckMap[ds] || {};
         return `
           <div class="dc-day-block">
-            <div class="dc-day-title">
-              <span>📅 ${formatDateWithDay(ds)}</span>
-            </div>
+            <div class="dc-day-title"><span>📅 ${formatDateWithDay(ds)}</span></div>
             ${owners.map(owner => {
               const val = dayMap[owner] || defaultSt;
+              const opts = STATUS_OPTIONS.includes(val) ? STATUS_OPTIONS : [val, ...STATUS_OPTIONS];
               return `
                 <div class="dc-owner-row">
                   <span class="dc-owner-name">${owner}</span>
                   <select class="dc-select st-${val}" onchange="onDetailCheckChange('${ds}', '${owner.replace(/'/g, "\\'")}', this)">
-                    ${STATUS_OPTIONS.map(st => `<option value="${st}" ${val === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    ${opts.map(st => `<option value="${st}" ${val === st ? 'selected' : ''}>${st}</option>`).join('')}
                   </select>
                 </div>
               `;
@@ -1236,7 +1111,6 @@
     function submitForm() {
       const checkedTasks = Array.from(document.querySelectorAll('input[name="fTaskChk"]:checked')).map(cb => cb.value);
       const checkedOwners = Array.from(document.querySelectorAll('input[name="fOwnerChk"]:checked')).map(cb => cb.value);
-
       const editRowVal = document.getElementById('editRowNum').value;
       const editTempVal = document.getElementById('editTempId').value;
 
@@ -1251,7 +1125,6 @@
 
       let rowNumVal = null;
       let tempIdVal = null;
-
       if (existingIndex >= 0) {
         const existingItem = appData.items[existingIndex];
         rowNumVal = Number(existingItem.rowNum) > 0 ? Number(existingItem.rowNum) : null;
@@ -1265,7 +1138,7 @@
         rowNum: rowNumVal,
         tempId: tempIdVal,
         doneDate: document.getElementById('editDoneDate').value,
-        team: '',
+        team: currentTaskType,
         task: checkedTasks.join(', '),
         detail: document.getElementById('fDetail').value,
         dueDate: document.getElementById('fDue').value,
@@ -1279,35 +1152,24 @@
       };
 
       if (existingIndex >= 0) {
-        appData.items[existingIndex] = {
-          ...appData.items[existingIndex],
-          ...payload
-        };
+        appData.items[existingIndex] = { ...appData.items[existingIndex], ...payload };
       } else {
-        appData.items.push({
-          ...payload,
-          rowNum: tempIdVal
-        });
+        appData.items.push({ ...payload, rowNum: tempIdVal });
       }
 
       closeModal();
       render();
-
       pendingRequests++;
-      callApi('saveSchedule', { payload })
-        .then(onMutationSuccess)
-        .catch(onMutationError);
+      callApi('saveSchedule', { payload }).then(onMutationSuccess).catch(onMutationError);
     }
 
     function deleteCurrentSchedule() {
       const editRowVal = document.getElementById('editRowNum').value;
       const editTempVal = document.getElementById('editTempId').value;
-
       const targetItem = appData.items.find(it =>
         (editRowVal !== '' && String(it.rowNum) === String(editRowVal)) ||
         (editTempVal !== '' && it.tempId && String(it.tempId) === String(editTempVal))
       );
-
       if (!targetItem) return;
       const rowNumVal = Number(targetItem.rowNum);
       if (!rowNumVal || rowNumVal < 6) return;
@@ -1324,11 +1186,8 @@
       appData.items = appData.items.filter(it => it !== targetItem);
       closeModal();
       render();
-
       pendingRequests++;
-      callApi('deleteSchedule', { rowNum: rowNumVal })
-        .then(onMutationSuccess)
-        .catch(onMutationError);
+      callApi('deleteSchedule', { rowNum: rowNumVal }).then(onMutationSuccess).catch(onMutationError);
     }
 
     function refreshData(isAuto) {
@@ -1338,9 +1197,7 @@
         const rBtn = document.getElementById('refreshBtn');
         if (rBtn) { rBtn.textContent = '불러오는 중...'; rBtn.disabled = true; }
       }
-      callApi('getInitialData')
-        .then(init)
-        .catch(onLoadError);
+      callApi('getInitialData').then(init).catch(onLoadError);
     }
 
     // 10초 간격 실시간 자동 동기화
@@ -1349,13 +1206,11 @@
           pendingRequests === 0 &&
           document.getElementById('mainApp').style.display === 'block' &&
           !isModalOpen()) {
-        callApi('checkLastModified', { clientTimestamp: lastKnownTimestamp })
-          .then(function(res) {
-            if (res && res.changed) {
-              refreshData(true);
-            }
-          })
-          .catch(function() {});
+        callApi('checkLastModified', { clientTimestamp: lastKnownTimestamp }).then(function(res) {
+          if (res && res.changed) {
+            refreshData(true);
+          }
+        }).catch(function() {});
       }
     }, 10000);
   </script>
