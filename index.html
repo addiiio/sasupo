@@ -42,13 +42,17 @@
     .cal-num { width: 22px; height: 22px; line-height: 22px; text-align: center; font-size: 12px; border-radius: 50%; margin-bottom: 3px; }
     .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; }
     .dot {
-      width: 10px; height: 10px; border-radius: 50%; background: #2563eb;
+      width: 9px; height: 9px; border-radius: 50%; background: #2563eb;
       display: inline-flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 8px; font-weight: 900; line-height: 1;
+      flex-shrink: 0;
     }
-    .dot.done { opacity: 0.8; }
+    .dot.done {
+      width: 13px; height: 13px;
+      color: #fff; font-size: 9px; font-weight: 900; line-height: 1;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
     .dot.done::after { content: '✓'; }
-    .dot-more { font-size: 9px; color: #64748b; line-height: 10px; font-weight: 700; }
+    .dot-more { font-size: 9px; color: #64748b; line-height: 12px; font-weight: 700; }
 
     /* 하단 선택 날짜 일정 섹션 */
     .section-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 14px 0; margin-top: 4px; }
@@ -81,12 +85,26 @@
     .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #475569; }
-    .form-group select, .form-group input[type="text"], .form-group input[type="date"], .form-group textarea { width: 100%; }
+    .form-group input[type="text"], .form-group input[type="date"], .form-group textarea { width: 100%; }
 
     /* 담당사역 중복 체크박스 그룹 */
-    .task-checkbox-group { display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
+    .task-checkbox-group { display: flex; flex-direction: column; gap: 6px; max-height: 130px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
     .task-checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
     .task-checkbox-item input { width: 16px; height: 16px; accent-color: #1e3a8a; margin: 0; cursor: pointer; }
+
+    /* 담당자 다중 선택 드롭다운 */
+    .multi-select { position: relative; }
+    .multi-select-btn {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; font-size: 13px; color: #1e293b; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .multi-select-menu {
+      display: none; flex-direction: column; gap: 6px;
+      max-height: 150px; overflow-y: auto; padding: 8px; margin-top: 4px;
+      border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
+    }
+    .multi-select-menu.open { display: flex; }
 
     /* 동그라미 색상 팔레트 선택 */
     .color-picker { display: flex; gap: 10px; align-items: center; }
@@ -100,7 +118,8 @@
     .btn { flex: 1; padding: 11px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-primary { background: #1e3a8a; color: #fff; }
     .btn-cancel { background: #e2e8f0; color: #334155; }
-    .btn-danger { background: #fee2e2; color: #dc2626; flex: 0.7; }
+    .btn-danger { background: #fee2e2; color: #dc2626; flex: 0.75; }
+    .btn-danger.confirming { background: #dc2626; color: #fff; }
 
     /* 로그인 & 권한 없음 화면 */
     #loginScreen, #denyScreen { display: none; position: fixed; inset: 0; background: #f8fafc; z-index: 50; align-items: center; justify-content: center; padding: 20px; text-align: center; }
@@ -200,9 +219,16 @@
         <div class="form-group"><label>종료일 (기간 설정 시)</label><input type="date" id="fEnd"></div>
       </div>
 
+      <!-- 담당자 다중 선택 드롭다운 -->
       <div class="form-group">
-        <label>담당자</label>
-        <select id="fOwner"><option value="">담당자 선택</option></select>
+        <label>담당자 (중복 선택 가능)</label>
+        <div class="multi-select" id="ownerMultiSelect">
+          <button type="button" class="multi-select-btn" id="ownerSelectBtn" onclick="toggleOwnerDropdown()">
+            <span id="ownerSelectText">담당자 선택</span>
+            <span>▾</span>
+          </button>
+          <div class="multi-select-menu" id="fOwnerGroup"></div>
+        </div>
       </div>
 
       <!-- 달력 동그라미 색상 지정 -->
@@ -226,9 +252,9 @@
       </label>
 
       <div class="btn-row">
-        <button class="btn btn-danger" id="deleteBtn" onclick="deleteCurrentSchedule()" style="display:none;">삭제</button>
-        <button class="btn btn-cancel" onclick="closeModal()">닫기</button>
-        <button class="btn btn-primary" onclick="submitForm()">저장</button>
+        <button type="button" class="btn btn-danger" id="deleteBtn" onclick="deleteCurrentSchedule()" style="display:none;">삭제</button>
+        <button type="button" class="btn btn-cancel" onclick="closeModal()">닫기</button>
+        <button type="button" class="btn btn-primary" onclick="submitForm()">저장</button>
       </div>
     </div>
   </div>
@@ -243,6 +269,8 @@
     let lastKnownTimestamp = '0';
     let selectedColor = '#2563eb';
     let pendingRequests = 0;
+    let confirmDeleteTimer = null;
+    let isConfirmingDelete = false;
 
     async function callApi(payload) {
       const res = await fetch(GAS_URL, {
@@ -348,16 +376,27 @@
       ownerSel.innerHTML = '<option value="">전체 담당자</option>' + data.members.map(m => `<option>${m}</option>`).join('');
       ownerSel.value = prevOwner;
 
-      const modalOwnerSel = document.getElementById('fOwner');
-      modalOwnerSel.innerHTML = '<option value="">담당자 선택</option>' + data.members.map(m => `<option value="${m}">${m}</option>`).join('');
-
       renderTaskCheckboxes(data.tasks);
+      renderOwnerCheckboxes(data.members);
       render();
     }
 
-    function onMutationSuccess(data) {
+    // 서버 반영 완료 후 화면을 다시 그리지 않고 내부 상태/타임스탬프만 조용히 동기화
+    function onMutationSuccess(res) {
       pendingRequests = Math.max(0, pendingRequests - 1);
-      if (pendingRequests === 0) init(data);
+      if (!res || !res.authorized) {
+        alert((res && res.reason) || '권한이 없거나 처리에 실패했습니다.');
+        refreshData(true);
+        return;
+      }
+      if (res.serverTimestamp) lastKnownTimestamp = res.serverTimestamp;
+      if (res.tempId && res.rowNum) {
+        const target = appData.items.find(it => it.rowNum === res.tempId);
+        if (target) {
+          target.rowNum = res.rowNum;
+          if (res.doneDate !== undefined) target.doneDate = res.doneDate;
+        }
+      }
     }
 
     function onMutationError(err) {
@@ -378,6 +417,32 @@
           <span>${t}</span>
         </label>
       `).join('');
+    }
+
+    function renderOwnerCheckboxes(members, extraOwners = []) {
+      const container = document.getElementById('fOwnerGroup');
+      const allOwners = Array.from(new Set([...(members || []), ...extraOwners])).filter(Boolean);
+      if (allOwners.length === 0) {
+        container.innerHTML = '<div style="font-size:12px;color:#94a3b8;">등록된 담당자가 없습니다.</div>';
+        return;
+      }
+      container.innerHTML = allOwners.map(m => `
+        <label class="task-checkbox-item">
+          <input type="checkbox" name="fOwnerChk" value="${m}" onchange="updateOwnerSelectText()">
+          <span>${m}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleOwnerDropdown() {
+      document.getElementById('fOwnerGroup').classList.toggle('open');
+    }
+
+    function updateOwnerSelectText() {
+      const checked = Array.from(document.querySelectorAll('input[name="fOwnerChk"]:checked')).map(cb => cb.value);
+      const textEl = document.getElementById('ownerSelectText');
+      textEl.textContent = checked.length > 0 ? checked.join(', ') : '담당자 선택';
+      textEl.style.color = checked.length > 0 ? '#1e293b' : '#64748b';
     }
 
     function selectColor(el) {
@@ -552,6 +617,7 @@
         target.status = checked ? '완료' : '진행중';
         render();
       }
+      if (rowNum < 0) return;
       pendingRequests++;
       callApi({ action: 'toggleComplete', rowNum: rowNum, isChecked: checked, userEmail: activeEmail })
         .then(onMutationSuccess)
@@ -563,11 +629,20 @@
       openModal(item);
     }
 
+    function resetDeleteBtn() {
+      isConfirmingDelete = false;
+      if (confirmDeleteTimer) clearTimeout(confirmDeleteTimer);
+      const btn = document.getElementById('deleteBtn');
+      btn.textContent = '삭제';
+      btn.classList.remove('confirming');
+    }
+
     function openModal(item) {
       document.getElementById('modalTitle').textContent = item ? '사역 일정 상세 / 수정' : '새 사역 일정';
       document.getElementById('editRowNum').value = item ? item.rowNum : '';
       document.getElementById('editDoneDate').value = item ? (item.doneDate || '') : '';
-      document.getElementById('deleteBtn').style.display = item ? 'block' : 'none';
+      document.getElementById('deleteBtn').style.display = (item && item.rowNum >= 6) ? 'block' : 'none';
+      resetDeleteBtn();
 
       const selectedTasks = item && item.task ? item.task.split(',').map(s => s.trim()) : [];
       document.querySelectorAll('input[name="fTaskChk"]').forEach(chk => {
@@ -578,16 +653,13 @@
       document.getElementById('fDue').value = item ? item.dueDate : (selectedDate || '');
       document.getElementById('fEnd').value = item ? (item.endDate || '') : '';
 
-      const ownerSel = document.getElementById('fOwner');
-      const curOwner = item ? (item.owner || '') : '';
-      const hasOption = Array.from(ownerSel.options).some(opt => opt.value === curOwner);
-      if (curOwner && !hasOption) {
-        const extraOpt = document.createElement('option');
-        extraOpt.value = curOwner;
-        extraOpt.textContent = curOwner;
-        ownerSel.appendChild(extraOpt);
-      }
-      ownerSel.value = curOwner;
+      const selectedOwners = item && item.owner ? item.owner.split(',').map(s => s.trim()).filter(Boolean) : [];
+      renderOwnerCheckboxes(appData.members, selectedOwners);
+      document.querySelectorAll('input[name="fOwnerChk"]').forEach(chk => {
+        chk.checked = selectedOwners.includes(chk.value);
+      });
+      document.getElementById('fOwnerGroup').classList.remove('open');
+      updateOwnerSelectText();
 
       document.getElementById('fNote').value = item ? item.note : '';
       document.getElementById('fChecked').checked = item ? Boolean(item.checked) : false;
@@ -596,21 +668,27 @@
       document.getElementById('modal').classList.add('open');
     }
 
-    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+    function closeModal() {
+      resetDeleteBtn();
+      document.getElementById('modal').classList.remove('open');
+    }
 
     function submitForm() {
       const checkedTasks = Array.from(document.querySelectorAll('input[name="fTaskChk"]:checked')).map(cb => cb.value);
+      const checkedOwners = Array.from(document.querySelectorAll('input[name="fOwnerChk"]:checked')).map(cb => cb.value);
       const rowNumVal = Number(document.getElementById('editRowNum').value) || null;
+      const tempId = rowNumVal ? null : -Date.now();
 
       const payload = {
         rowNum: rowNumVal,
+        tempId: tempId,
         doneDate: document.getElementById('editDoneDate').value,
         team: '',
         task: checkedTasks.join(', '),
         detail: document.getElementById('fDetail').value,
         dueDate: document.getElementById('fDue').value,
         endDate: document.getElementById('fEnd').value,
-        owner: document.getElementById('fOwner').value,
+        owner: checkedOwners.join(', '),
         color: selectedColor,
         note: document.getElementById('fNote').value,
         checked: document.getElementById('fChecked').checked
@@ -622,7 +700,7 @@
           appData.items[idx] = { ...appData.items[idx], ...payload, status: payload.checked ? '완료' : '진행중' };
         }
       } else {
-        appData.items.push({ ...payload, rowNum: -Date.now(), status: payload.checked ? '완료' : '진행중' });
+        appData.items.push({ ...payload, rowNum: tempId, status: payload.checked ? '완료' : '진행중' });
       }
       closeModal();
       render();
@@ -635,8 +713,16 @@
 
     function deleteCurrentSchedule() {
       const rowNumVal = Number(document.getElementById('editRowNum').value);
-      if (!rowNumVal) return;
-      if (!confirm('이 일정을 정말 삭제하시겠습니까?')) return;
+      if (!rowNumVal || rowNumVal < 6) return;
+
+      const btn = document.getElementById('deleteBtn');
+      if (!isConfirmingDelete) {
+        isConfirmingDelete = true;
+        btn.textContent = '삭제 확인';
+        btn.classList.add('confirming');
+        confirmDeleteTimer = setTimeout(resetDeleteBtn, 3000);
+        return;
+      }
 
       appData.items = appData.items.filter(it => it.rowNum !== rowNumVal);
       closeModal();
