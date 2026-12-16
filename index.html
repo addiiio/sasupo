@@ -133,8 +133,9 @@
     .qc-date-pill.active { background: #eff6ff; color: #1e3a8a; border-color: #1e3a8a; }
     .qc-owner-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
     .qc-owner-name { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
-    .qc-btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .qc-status-btn { padding: 9px 4px; border-radius: 8px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 700; color: #475569; text-align: center; }
+    .qc-btn-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .qc-status-btn { padding: 9px 2px; border-radius: 8px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 11px; font-weight: 700; color: #475569; text-align: center; }
+    .qc-status-btn.active.st-진행중 { background: #e0f2fe; color: #0369a1; border-color: #0284c7; }
     .qc-status-btn.active.st-참석 { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
     .qc-status-btn.active.st-완료 { background: #dcfce7; color: #15803d; border-color: #22c55e; }
     .qc-status-btn.active.st-재택 { background: #f3e8ff; color: #7e22ce; border-color: #a855f7; }
@@ -304,7 +305,7 @@
         </div>
       </div>
 
-      <!-- 6. 요일/날짜별 · 담당자별 세부 체크 (참석, 불참, 완료, 재택) -->
+      <!-- 6. 요일/날짜별 · 담당자별 세부 체크 (진행중, 참석, 불참, 완료, 재택) -->
       <div class="form-group">
         <label>날짜(요일)별 · 담당자별 상태 체크</label>
         <div class="detail-check-box" id="detailCheckEditor"></div>
@@ -338,11 +339,12 @@
   </div>
 
   <script>
-    // ★ 아래 따옴표 안에 본인의 Apps Script 웹앱 배포 URL(.../exec)을 넣어주세요!
     const API_URL = 'https://script.google.com/macros/s/AKfycbxDcnMe6wrhWTWyFXDkMk9b08vYdpB8STKgMK9QzzGHD5UDz3v9WLHFG66gA4Y6rdY2vA/exec';
     const STORAGE_KEY = 'ministry_user_email_v2';
     const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
-    const STATUS_OPTIONS = ['참석', '불참', '완료', '재택'];
+
+    // ★ 개인별 세부 상태 옵션에 '진행중' 추가 (마지막 날 포함 자유 설정 가능)
+    const STATUS_OPTIONS = ['진행중', '참석', '불참', '완료', '재택'];
 
     let activeEmail = '';
     let appData = { userEmail: '', members: [], tasks: [], currentTasks: [], items: [] };
@@ -597,7 +599,6 @@
       refreshData(true);
     }
 
-    // 현재사역 / 담당사역 전환 및 드롭다운
     function switchTaskType(type, openDropdown = true, preselectedList = null) {
       currentTaskType = type === '담당사역' ? '담당사역' : '현재사역';
       document.getElementById('btnTypeCurrent').classList.toggle('active', currentTaskType === '현재사역');
@@ -682,11 +683,11 @@
       });
     }
 
-    // 특정 날짜의 요약 상태 계산
+    // 카드/달력 표시용 담당자별 상태 조회
     function getDateSummary(it, ds) {
       const owners = getOwnerList(it.owner);
       const dayMap = (it.checkMap && it.checkMap[ds]) || {};
-      const defaultSt = it.status || (it.checked ? '완료' : '진행중');
+      const defaultSt = '진행중';
       const ownerStates = owners.map(o => ({
         owner: o,
         status: dayMap[o] || defaultSt
@@ -696,15 +697,19 @@
       const hasIssue = ownerStates.some(s => s.status === '불참' || s.status === '미이행');
       const doneCount = ownerStates.filter(s => s.status === '완료').length;
 
-      let label = defaultSt;
-      let cssClass = 'st-' + defaultSt;
-      if (allDone) {
+      let label = it.status || (it.checked ? '완료' : '진행중');
+      let cssClass = 'st-' + label;
+
+      if (it.checked || it.status === '완료') {
         label = '완료';
         cssClass = 'st-완료';
       } else if (hasIssue) {
         const issueItem = ownerStates.find(s => s.status === '불참' || s.status === '미이행');
         label = ownerStates.length > 1 ? `${issueItem.status} 포함` : issueItem.status;
         cssClass = 'st-' + issueItem.status;
+      } else if (allDone) {
+        label = '세부완료';
+        cssClass = 'st-완료';
       } else if (doneCount > 0) {
         label = `부분완료 (${doneCount}/${ownerStates.length})`;
         cssClass = 'st-진행중';
@@ -783,7 +788,7 @@
 
         const dotsHtml = dayItems.slice(0, maxDots).map(it => {
           const sum = getDateSummary(it, ds);
-          const cls = sum.allDone ? 'done' : (sum.hasIssue ? 'issue' : '');
+          const cls = it.checked ? 'done' : (sum.hasIssue ? 'issue' : '');
           return `<span class="dot ${cls}" style="background:${it.color || '#2563eb'};"></span>`;
         }).join('') + (dayItems.length > maxDots ? `<span class="dot-more">+${dayItems.length - maxDots}</span>` : '');
 
@@ -841,7 +846,7 @@
           : '';
 
         return `
-          <div class="card ${sum.allDone ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
+          <div class="card ${it.checked ? 'done' : ''}" style="border-left-color:${it.color || '#2563eb'};">
             <div class="card-body" onclick="openModalByRow('${it.rowNum}')">
               <div class="card-meta">
                 ${it.team ? `<span class="badge badge-type">${it.team}</span>` : ''}
@@ -854,7 +859,7 @@
             </div>
             <div class="complete-box" onclick="event.stopPropagation(); openQuickCheck('${it.rowNum}', '${targetDate}')">
               <div class="status-chip ${sum.cssClass}">${sum.label}</div>
-              <span class="status-sub">눌러서 체크</span>
+              <span class="status-sub">개인 상태 체크</span>
             </div>
           </div>
         `;
@@ -862,7 +867,7 @@
     }
 
     // =========================================================================
-    // 빠른 상태 체크 모달 (요일별 · 담당자별)
+    // 빠른 상태 체크 모달 (개인 완료와 전체 완료 독립 동작)
     // =========================================================================
     function openQuickCheck(rowId, dateStr) {
       const strId = String(rowId);
@@ -880,7 +885,7 @@
       qcDraftMap = JSON.parse(JSON.stringify(item.checkMap || {}));
       const dates = getDatesInRange(item.dueDate, item.endDate);
       qcSelectedDate = dates.includes(dateStr) ? dateStr : (dates[0] || getTodayStr());
-      document.getElementById('qcTitle').textContent = (item.task || '사역') + ' 상태 체크';
+      document.getElementById('qcTitle').textContent = (item.task || '사역') + ' 개인 상태 체크';
       renderQuickCheckModal();
       document.body.style.overflow = 'hidden';
       document.getElementById('quickCheckModal').classList.add('open');
@@ -907,7 +912,7 @@
 
       const owners = getOwnerList(qcTargetItem.owner);
       const dayMap = qcDraftMap[qcSelectedDate] || {};
-      const defaultSt = qcTargetItem.status || (qcTargetItem.checked ? '완료' : '진행중');
+      const defaultSt = '진행중';
 
       document.getElementById('qcOwnerList').innerHTML = owners.map(owner => {
         const currentSt = dayMap[owner] || defaultSt;
@@ -942,43 +947,14 @@
       renderQuickCheckModal();
     }
 
-    function computeOverallStatus(item, checkMap) {
-      const dates = getDatesInRange(item.dueDate, item.endDate);
-      const owners = getOwnerList(item.owner);
-      if (dates.length === 0) return item.status || '진행중';
-
-      let allDone = true;
-      let anyChecked = false;
-      let hasIssue = false;
-
-      dates.forEach(ds => {
-        const dayMap = checkMap[ds] || {};
-        owners.forEach(o => {
-          const st = dayMap[o];
-          if (st) anyChecked = true;
-          if (st !== '완료') allDone = false;
-          if (st === '불참' || st === '미이행') hasIssue = true;
-        });
-      });
-
-      if (!anyChecked) return item.status || '진행중';
-      if (allDone) return '완료';
-      if (hasIssue && dates.length === 1 && owners.length === 1) {
-        return checkMap[dates[0]][owners[0]];
-      }
-      return '진행중';
-    }
-
+    // ★ 개인 세부 체크 저장은 전체 사역 상태(status/checked)를 자동 변경하지 않고 완전 독립적으로 동작합니다.
     function saveQuickCheck() {
       if (!qcTargetItem) return;
       qcTargetItem.checkMap = qcDraftMap;
-      const overall = computeOverallStatus(qcTargetItem, qcDraftMap);
-      qcTargetItem.status = overall;
-      qcTargetItem.checked = overall === '완료';
 
       const targetRow = Number(qcTargetItem.rowNum);
       const daySummary = Object.entries(qcDraftMap[qcSelectedDate] || {}).map(([k, v]) => `${k}:${v}`).join(', ');
-      const logDetail = `[${formatDateWithDay(qcSelectedDate)}] ${daySummary || overall}`;
+      const logDetail = `[${formatDateWithDay(qcSelectedDate)}] ${daySummary}`;
 
       closeQuickCheck();
       render();
@@ -986,7 +962,7 @@
       callApi('updateDetailCheck', {
         rowNum: targetRow,
         checkMap: qcDraftMap,
-        overallStatus: overall,
+        overallStatus: null, // 전체 상태를 바꾸지 않음
         logDetail: logDetail
       }).then(onMutationSuccess).catch(onMutationError);
     }
@@ -1066,7 +1042,7 @@
       const dates = getDatesInRange(due, end);
       const checkedOwners = Array.from(document.querySelectorAll('input[name="fOwnerChk"]:checked')).map(cb => cb.value);
       const owners = checkedOwners.length > 0 ? checkedOwners : ['전체'];
-      const defaultSt = document.getElementById('fStatus').value || '진행중';
+      const defaultSt = '진행중';
 
       if (dates.length === 0) {
         container.innerHTML = '<div style="font-size:12px;color:#64748b;">예정일을 입력하면 날짜(요일)별 체크가 표시됩니다.</div>';
